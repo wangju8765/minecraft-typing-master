@@ -1,0 +1,141 @@
+/* === Constants & Configuration === */
+
+// All letters used in typing
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+// Keyboard layout (standard US QWERTY)
+const KEYBOARD_ROWS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/']
+];
+
+// Finger assignments: key → finger zone ID
+// Finger IDs:
+//   PL=pinky-left, RL=ring-left, ML=middle-left, IL=index-left
+//   IR=index-right, MR=middle-right, RR=ring-right, PR=pinky-right
+//   TH=thumb
+const FINGER_MAP = {
+  // Top row
+  'Q': 'PL', 'W': 'RL', 'E': 'ML', 'R': 'IL', 'T': 'IL',
+  'Y': 'IR', 'U': 'IR', 'I': 'MR', 'O': 'RR', 'P': 'PR',
+  // Home row
+  'A': 'PL', 'S': 'RL', 'D': 'ML', 'F': 'IL', 'G': 'IL',
+  'H': 'IR', 'J': 'IR', 'K': 'MR', 'L': 'RR', ';': 'PR',
+  // Bottom row
+  'Z': 'PL', 'X': 'RL', 'C': 'ML', 'V': 'IL', 'B': 'IL',
+  'N': 'IR', 'M': 'IR', ',': 'MR', '.': 'RR', '/': 'PR',
+  // Thumb
+  ' ': 'TH'
+};
+
+// Finger names (Chinese) for display
+const FINGER_NAMES = {
+  'PL': '左手小指', 'RL': '左手无名指', 'ML': '左手中指', 'IL': '左手食指',
+  'IR': '右手食指', 'MR': '右手中指', 'RR': '右手无名指', 'PR': '右手小指',
+  'TH': '拇指'
+};
+
+// Finger zone → CSS class suffix
+const FINGER_ZONE_CLASS = {
+  'PL': 'zone-pinky-l',   'RL': 'zone-ring-l',
+  'ML': 'zone-middle-l',  'IL': 'zone-index-l',
+  'IR': 'zone-index-r',   'MR': 'zone-middle-r',
+  'RR': 'zone-ring-r',    'PR': 'zone-pinky-r',
+  'TH': 'zone-thumb'
+};
+
+// Finger zone → color (visible but not neon)
+const FINGER_COLORS = {
+  'PL': '#D48888', 'RL': '#D49B88', 'ML': '#C4B050', 'IL': '#8CAC50',
+  'IR': '#5CA0A0', 'MR': '#6B80B8', 'RR': '#8C7CB0', 'PR': '#C488A0',
+  'TH': '#999999'
+};
+
+// Home row keys
+const HOME_ROW_KEYS = new Set(['A', 'S', 'D', 'F', 'J', 'K', 'L', ';']);
+
+// Block types for practice mode (rarity tiers)
+const BLOCK_TYPES = [
+  { id: 'dirt',    icon: '🟫', name: '泥土',   xp: 10 },
+  { id: 'stone',   icon: '⬜', name: '石头',   xp: 20 },
+  { id: 'coal',    icon: '⚫', name: '煤矿',   xp: 30 },
+  { id: 'iron',    icon: '⚪', name: '铁矿',   xp: 50 },
+  { id: 'gold',    icon: '🟡', name: '金矿',   xp: 100 },
+  { id: 'diamond', icon: '💎', name: '钻石',   xp: 200 }
+];
+
+// Rarity weights for block spawning (higher level = better chances)
+const BLOCK_RARITY_WEIGHTS = {
+  dirt: 40, stone: 30, coal: 15, iron: 8, gold: 5, diamond: 2
+};
+
+// XP required per level (formula: level * 200)
+function xpForLevel(level) { return level * 200; }
+
+// BGM songs (chiptune melodies)
+const SONGS = [
+  {
+    tempo: 0.5,
+    notes: [
+      {f:294,l:1},{f:0,l:0.5},{f:330,l:1},{f:294,l:0.5},{f:262,l:1.5},{f:247,l:0.5},
+      {f:220,l:2},{f:0,l:1},{f:262,l:1},{f:294,l:0.5},{f:330,l:1},{f:294,l:0.5},
+      {f:262,l:1.5},{f:247,l:0.5},{f:220,l:2},{f:196,l:1},{f:220,l:2}
+    ]
+  },
+  {
+    tempo: 0.4,
+    notes: [
+      {f:220,l:1.5},{f:0,l:0.5},{f:247,l:1.5},{f:262,l:0.5},{f:220,l:1.5},{f:0,l:0.5},
+      {f:196,l:2},{f:0,l:1},{f:247,l:1.5},{f:262,l:0.5},{f:294,l:1.5},{f:262,l:0.5},
+      {f:247,l:1.5},{f:220,l:0.5},{f:196,l:2},{f:0,l:1},{f:220,l:1.5},{f:247,l:1.5},{f:220,l:3}
+    ]
+  },
+  {
+    tempo: 0.6,
+    notes: [
+      {f:196,l:2},{f:0,l:0.5},{f:247,l:1},{f:262,l:1},{f:247,l:2},{f:0,l:0.5},
+      {f:220,l:1},{f:196,l:1},{f:220,l:2},{f:0,l:1},{f:262,l:1},{f:294,l:1},
+      {f:262,l:2},{f:0,l:0.5},{f:247,l:1},{f:220,l:1},{f:196,l:3}
+    ]
+  },
+  {
+    tempo: 0.45,
+    notes: [
+      {f:330,l:0.75},{f:0,l:0.25},{f:349,l:0.75},{f:0,l:0.25},{f:330,l:0.75},
+      {f:294,l:0.75},{f:262,l:1.5},{f:0,l:0.5},{f:294,l:0.75},{f:0,l:0.25},
+      {f:330,l:0.75},{f:294,l:0.75},{f:262,l:1.5},{f:247,l:0.75},{f:262,l:1.5},
+      {f:0,l:0.5},{f:294,l:0.75},{f:330,l:0.75},{f:349,l:0.75},{f:330,l:0.75},
+      {f:294,l:1.5},{f:262,l:1.5}
+    ]
+  },
+  {
+    tempo: 0.55,
+    notes: [
+      {f:165,l:1},{f:196,l:1},{f:220,l:1},{f:247,l:1},{f:262,l:2},{f:0,l:0.5},
+      {f:247,l:1},{f:220,l:1},{f:196,l:1},{f:165,l:2},{f:0,l:1},{f:165,l:1},
+      {f:196,l:1},{f:220,l:1},{f:247,l:1},{f:262,l:2},{f:247,l:1},{f:220,l:1},
+      {f:196,l:1},{f:165,l:3}
+    ]
+  }
+];
+
+// Achievement definitions
+const ACHIEVEMENTS = {
+  first_lesson:    { title: '🏆 初次挖矿',   text: '完成第一节课！',           icon: '⛏️' },
+  five_lessons:    { title: '🏆 熟练矿工',   text: '完成 5 节课！',            icon: '⚒️' },
+  all_lessons:     { title: '🏆 键盘大师',   text: '完成全部课程！',           icon: '👑' },
+  perfect_lesson:  { title: '🏆 完美无缺',   text: '一节课 100% 准确率！',     icon: '💯' },
+  combo_20:        { title: '🏆 连击达人',   text: '达成 20 连击！',           icon: '🔥' },
+  combo_50:        { title: '🏆 连击之王',   text: '达成 50 连击！',           icon: '💥' },
+  level_5:         { title: '🏆 初露锋芒',   text: '升到 5 级！',              icon: '⭐' },
+  level_10:        { title: '🏆 经验丰富',   text: '升到 10 级！',             icon: '🌟' },
+  wpm_20:          { title: '🏆 快手矿工',   text: '速度达到 20 WPM！',        icon: '⚡' },
+  wpm_40:          { title: '🏆 闪电手指',   text: '速度达到 40 WPM！',        icon: '🌈' },
+  boss_first:      { title: '🏆 Boss 猎手',  text: '击败第一个 Boss！',        icon: '⚔️' },
+  boss_all:        { title: '🏆 屠龙勇士',   text: '击败所有 Boss！',          icon: '🐉' },
+  streak_3_days:   { title: '🏆 坚持不懈',   text: '连续 3 天练习！',          icon: '📅' },
+  streak_7_days:   { title: '🏆 习惯养成',   text: '连续 7 天练习！',          icon: '🏅' },
+  total_1000:      { title: '🏆 千锤百炼',   text: '累计 1000 次正确击键！',   icon: '🔨' },
+  total_10000:     { title: '🏆 万里挑一',   text: '累计 10000 次正确击键！',  icon: '💎' }
+};

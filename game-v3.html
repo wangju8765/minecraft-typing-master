@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Minecraft 键盘大师</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: linear-gradient(180deg, #1a1a2e, #16213e 50%, #0f0f1a); min-height: 100vh; font-family: 'Press Start 2P', cursive; color: white; overflow: hidden; user-select: none; }
+.container { max-width: 900px; margin: 0 auto; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+h1 { color: #FFD700; font-size: 16px; text-shadow: 2px 2px 0 #000; text-align: center; }
+p { color: #ccc; font-size: 8px; line-height: 1.8; text-align: center; }
+.buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.btn { background: linear-gradient(180deg, #3E2723, #1a0f0a); border: 4px solid #5D4037; border-radius: 8px; padding: 20px 30px; cursor: pointer; transition: transform 0.1s; color: #FFD700; text-align: center; }
+.btn:hover { transform: scale(1.05); border-color: #FFD700; }
+.btn-icon { font-size: 32px; display: block; margin-bottom: 10px; }
+.btn-title { font-size: 10px; margin-bottom: 6px; }
+.btn-desc { font-size: 6px; color: #888; line-height: 1.6; }
+.hidden { display: none !important; }
+.header { background: linear-gradient(180deg, #5D4037, #3E2723); border: 4px solid #281915; border-radius: 8px; padding: 12px 25px; color: #FFD700; text-shadow: 2px 2px 0 #000; text-align: center; box-shadow: 0 4px 0 #1a0f0a; width: 100%; }
+.stats { display: flex; gap: 15px; background: #3C3C3C; border: 4px solid #1C1C1C; border-radius: 4px; padding: 8px 15px; font-size: 8px; flex-wrap: wrap; justify-content: center; }
+.stat { display: flex; align-items: center; gap: 5px; }
+.game-area { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.target { background: #1a1a1a; border: 4px solid #0f0f0f; border-radius: 4px; padding: 20px 30px; text-align: center; }
+.target-label { color: #888; font-size: 7px; margin-bottom: 6px; }
+.target-letter { font-size: 56px; color: #FFD700; text-shadow: 0 0 15px #FFD700; animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: #1a1a1a; border: 4px solid #0f0f0f; border-radius: 4px; padding: 8px; }
+.block { width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; border-radius: 4px; transition: transform 0.1s; }
+.block:hover { transform: scale(1.05); }
+.block-letter { color: white; text-shadow: 2px 2px 3px rgba(0,0,0,0.8); }
+.block-dirt { background: linear-gradient(135deg, #5D4037, #4E342E); border: 3px solid #3E2723; }
+.block-stone { background: linear-gradient(135deg, #757575, #616161); border: 3px solid #424242; }
+.block-coal { background: linear-gradient(135deg, #424242, #212121); border: 3px solid #000; }
+.block-iron { background: linear-gradient(135deg, #B0A090, #8B7355); border: 3px solid #5D4037; }
+.block-gold { background: linear-gradient(135deg, #FFD700, #FFA000); border: 3px solid #FF6F00; }
+.block-diamond { background: linear-gradient(135deg, #80DEEA, #26C6DA); border: 3px solid #0097A7; animation: diamond-glow 2s infinite; }
+@keyframes diamond-glow { 0%, 100% { box-shadow: 0 0 10px #80DEEA; } 50% { box-shadow: 0 0 20px #26C6DA; } }
+.block-minecrafted { animation: break-block 0.3s forwards; }
+@keyframes break-block { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); } 100% { transform: scale(0); opacity: 0; } }
+.keyboard { background: #2D2D2D; border: 4px solid #1C1C1C; border-radius: 8px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+.key-row { display: flex; gap: 8px; justify-content: center; }
+.key { width: 48px; height: 48px; background: linear-gradient(180deg, #C0C0C0, #808080); border: 2px solid #404040; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #1a1a1a; box-shadow: 0 4px 0 #404040; transition: all 0.1s; }
+.key.active { background: linear-gradient(180deg, #7CFC00, #32CD32); transform: translateY(2px); box-shadow: 0 1px 0 #228B22; }
+.key-space { width: 200px; }
+.bar { display: flex; gap: 15px; background: #3C3C3C; border: 4px solid #1C1C1C; border-radius: 4px; padding: 10px 15px; align-items: center; justify-content: center; }
+.hp-container { width: 120px; height: 14px; background: #1a1a1a; border: 2px solid #0f0f0f; border-radius: 3px; overflow: hidden; }
+.hp-bar { height: 100%; background: linear-gradient(90deg, #7CFC00, #32CD32); transition: width 0.3s; }
+.hp-bar.medium { background: linear-gradient(90deg, #FFD700, #FFA500); }
+.hp-bar.low { background: linear-gradient(90deg, #FF0000, #8B0000); }
+.challenge-area { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.monster { width: 90px; height: 110px; background: rgba(0,0,0,0.7); border-radius: 12px; padding: 8px; margin: 4px; display: inline-flex; flex-direction: column; align-items: center; justify-content: space-between; animation: monster-appear 0.3s; }
+@keyframes monster-appear { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.monster-icon { font-size: 32px; }
+.monster-word { font-size: 22px; color: #FF6B6B; letter-spacing: 2px; }
+.monster-word .typed { color: #7CFC00; }
+.monster-bar { width: 100%; height: 10px; background: #1a1a1a; border-radius: 4px; overflow: hidden; }
+.monster-progress { height: 100%; background: linear-gradient(90deg, #7CFC00, #FF6B6B); transition: width 0.1s linear; }
+.monster.danger .monster-progress { background: linear-gradient(90deg, #FF6B6B, #FF0000); }
+.village { background: linear-gradient(180deg, #5D4037, #3E2723); border: 4px solid #281915; border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 12px; }
+.village-title { color: #FFD700; font-size: 9px; margin-bottom: 6px; }
+.village-icon { font-size: 36px; }
+.story { background: rgba(0,0,0,0.7); border: 4px solid #5D4037; border-radius: 12px; padding: 20px 30px; max-width: 500px; }
+.story h2 { color: #FF6B6B; font-size: 12px; margin-bottom: 12px; }
+.story p { color: #ccc; font-size: 7px; line-height: 2; text-align: left; margin-bottom: 8px; }
+.highlight { color: #FFD700; }
+.rules { background: rgba(0,0,0,0.5); border: 3px solid #3E2723; border-radius: 8px; padding: 15px; max-width: 450px; }
+.rules h3 { color: #FFD700; font-size: 9px; margin-bottom: 10px; }
+.rules p { color: #aaa; font-size: 7px; line-height: 2; text-align: left; }
+.difficulty { display: flex; gap: 12px; justify-content: center; margin-top: 15px; flex-wrap: wrap; }
+.diff-btn { background: linear-gradient(180deg, #2D2D2D, #1C1C1C); border: 3px solid #3C3C3C; border-radius: 8px; padding: 15px 20px; cursor: pointer; text-align: center; color: white; transition: all 0.2s; }
+.diff-btn:hover { transform: scale(1.05); border-color: #FFD700; }
+.diff-btn.easy { border-color: #7CFC00; }
+.diff-btn.normal { border-color: #FFD700; }
+.diff-btn.hard { border-color: #FF6B6B; }
+.diff-icon { font-size: 20px; display: block; margin-bottom: 6px; }
+.diff-name { font-size: 9px; margin-bottom: 4px; }
+.diff-desc { font-size: 6px; color: #888; }
+.back { position: fixed; top: 12px; left: 12px; background: #3C3C3C; border: 3px solid #1C1C1C; border-radius: 8px; padding: 8px 15px; color: white; cursor: pointer; font-family: inherit; font-size: 7px; z-index: 50; }
+.game-over { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; z-index: 100; }
+.game-over h2 { color: #FF6B6B; font-size: 18px; text-shadow: 0 0 20px #FF6B6B; }
+.stats-box { background: #3C3C3C; border: 3px solid #5D4037; border-radius: 8px; padding: 20px; max-width: 320px; }
+.stats-box div { padding: 8px 0; border-bottom: 1px solid #555; font-size: 8px; display: flex; justify-content: space-between; }
+.stat-label { color: #aaa; }
+.stat-value { color: #FFD700; }
+.btns { display: flex; gap: 12px; }
+.btns button { background: linear-gradient(180deg, #5D4037, #3E2723); border: 3px solid #5D4037; border-radius: 8px; padding: 12px 20px; color: white; cursor: pointer; font-family: inherit; font-size: 8px; }
+.btns button:hover { border-color: #FFD700; }
+.btns button.primary { background: linear-gradient(180deg, #7CFC00, #32CD32); border-color: #228B22; color: #1a1a1a; }
+.inventory { display: flex; gap: 4px; background: #3C3C3C; border: 4px solid #1C1C1C; border-radius: 4px; padding: 6px; }
+.inv-slot { width: 35px; height: 35px; background: #1a1a1a; border: 2px solid #0f0f0f; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; position: relative; }
+.inv-slot.filled { background: #2a2a2a; }
+.inv-count { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: white; text-shadow: 1px 1px 2px #000; }
+.achievement { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%) scale(0); background: linear-gradient(180deg, #5D4037, #3E2723); border: 4px solid #FFD700; border-radius: 8px; padding: 10px 15px; width: 50%; max-width: 250px; text-align: center; z-index: 100; transition: transform 0.3s; }
+.achievement.show { transform: translateX(-50%) scale(1); }
+.achievement-title { color: #FFD700; font-size: 9px; margin-bottom: 6px; }
+.achievement-icon { font-size: 24px; margin-bottom: 6px; }
+.achievement-text { color: white; font-size: 6px; }
+.message { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); color: #7CFC00; padding: 10px 20px; border-radius: 8px; font-size: 9px; opacity: 0; transition: opacity 0.3s; z-index: 50; }
+.message.show { opacity: 1; }
+.bgm-btn { cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.bg-blocks { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; opacity: 0.3; }
+.bg-block { position: absolute; width: 35px; height: 35px; border: 2px solid rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+<div class="bg-blocks" id="bgBlocks"></div>
+<button class="back hidden" id="backBtn" onclick="showMenu()">← 返回</button>
+
+<div class="container" id="menu">
+<h1>⛏️ Minecraft 键盘大师</h1>
+<p>选择你的游戏模式</p>
+<div class="buttons">
+<div class="btn" id="btnPractice">
+<span class="btn-icon">⛏️</span>
+<span class="btn-title">练习模式</span>
+<span class="btn-desc">轻松挖矿<br>熟悉键盘</span>
+</div>
+<div class="btn" id="btnChallenge">
+<span class="btn-icon">⚔️</span>
+<span class="btn-title">闯关模式</span>
+<span class="btn-desc">保卫村庄<br>打怪升级</span>
+</div>
+</div>
+</div>
+
+<div class="container hidden" id="practice">
+<div class="header">⛏️ 练习模式</div>
+<div class="stats">
+<span class="stat"><span>💎</span> 经验: <span id="xp">0</span></span>
+<span class="stat"><span>⭐</span> 等级: <span id="level">1</span></span>
+<span class="stat"><span>🔥</span> 连击: <span id="combo">0</span></span>
+<span class="stat bgm-btn" onclick="toggleBGM()"><span id="bgmIcon">🔇</span> 音乐</span>
+</div>
+<div class="game-area">
+<div class="target">
+<div class="target-label">按下方块上的字母！</div>
+<div class="target-letter" id="target">A</div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="keyboard" id="keyboard"></div>
+</div>
+<div class="inventory" id="inventory">
+<div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+</div>
+</div>
+
+<div class="container hidden" id="story">
+<h1>⚔️ 闯关模式</h1>
+<div class="story">
+<h2>🌙 村庄危机</h2>
+<p>夜晚降临，<span class="highlight">怪物从四面八方涌来</span>！</p>
+<p>它们想要<span class="highlight">摧毁村庄</span>，作为村庄最后的守护者，你必须用键盘作为武器！</p>
+<p>输入怪物头顶的<span class="highlight">字母</span>来消灭它们！</p>
+<p>⚠️ 警告：如果怪物到达村庄，你会<span class="highlight">失去生命值</span>！</p>
+</div>
+<div class="rules">
+<h3>📖 游戏规则</h3>
+<p>• 怪物头顶有字母，输入正确字母击杀</p>
+<p>• 💣 苦力怕会<span class="highlight">爆炸</span>，要更快！</p>
+<p>• 连续击杀可以<span class="highlight">回血</span></p>
+<p>• 生命值归零 = 游戏结束</p>
+</div>
+<div class="difficulty">
+<div class="diff-btn easy" id="btnEasy"><span class="diff-icon">🌱</span><span class="diff-name">简单</span><span class="diff-desc">怪物慢</span></div>
+<div class="diff-btn normal" id="btnNormal"><span class="diff-icon">⚔️</span><span class="diff-name">普通</span><span class="diff-desc">中等</span></div>
+<div class="diff-btn hard" id="btnHard"><span class="diff-icon">🔥</span><span class="diff-name">困难</span><span class="diff-desc">怪物快</span></div>
+</div>
+</div>
+
+<div class="container hidden" id="game">
+<div class="header" id="gameTitle">⚔️ 闯关模式</div>
+<div class="bar">
+<span>❤️</span>
+<div class="hp-container"><div class="hp-bar" id="hpBar" style="width:100%"></div></div>
+<span id="hpText">100</span>
+<span style="margin-left:15px">⭐ <span id="score">0</span></span>
+<span class="bgm-btn" onclick="toggleBGM()" style="margin-left:15px"><span id="bgmIcon2">🔇</span></span>
+</div>
+<div class="challenge-area" id="gameArea"></div>
+</div>
+
+<div class="game-over hidden" id="gameOver">
+<h2>💀 游戏结束</h2>
+<div class="stats-box" id="overStats"></div>
+<div class="btns">
+<button onclick="showMenu()">返回主菜单</button>
+<button class="primary" onclick="restart()">再来一次</button>
+</div>
+</div>
+
+<div class="achievement" id="achievement">
+<div class="achievement-title">🏆 成就解锁！</div>
+<div class="achievement-icon" id="achievementIcon">⭐</div>
+<div class="achievement-text" id="achievementText">成就名称</div>
+</div>
+
+<div class="message" id="message"></div>
+
+<script>
+let audioCtx = null, bgmGain = null, isBgmPlaying = false;
+function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+function playTone(freq, dur, type = 'square', vol = 0.3) { if (!audioCtx) return; const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination); o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime); g.gain.setValueAtTime(vol, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur); o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime + dur); }
+function playMineSound(t) { const s = { dirt: 200, stone: 300, coal: 400, iron: 500, gold: 600, diamond: 800 }; playTone(s[t] || 200, 0.15, 'square', 0.2); if (t === 'diamond') setTimeout(() => playTone(1000, 0.2, 'square', 0.15), 100); }
+function playHitSound() { playTone(400, 0.1, 'square', 0.3); setTimeout(() => playTone(300, 0.1, 'square', 0.2), 50); }
+function playHurtSound() { playTone(200, 0.3, 'sawtooth', 0.4); }
+
+// 怪物出现音效
+function playMonsterSpawnSound(type) {
+if (type.name.includes('僵尸')) { playTone(100, 0.3, 'sawtooth', 0.3); setTimeout(() => playTone(80, 0.2, 'sawtooth', 0.2), 200); }
+else if (type.name.includes('蜘蛛')) { for(let i=0;i<3;i++) setTimeout(() => playTone(200 + i*50, 0.1, 'sawtooth', 0.2), i*100); }
+else if (type.name.includes('苦力怕')) { playTone(150, 0.2, 'square', 0.3); setTimeout(() => playTone(100, 0.2, 'square', 0.2), 150); }
+else if (type.name.includes('末影人')) { playTone(300, 0.15, 'square', 0.2); setTimeout(() => playTone(250, 0.15, 'square', 0.15), 100); setTimeout(() => playTone(200, 0.15, 'square', 0.1), 200); }
+}
+
+// 怪物死亡音效
+function playMonsterDeathSound(type) {
+if (type.name.includes('僵尸')) { playTone(150, 0.2, 'sawtooth', 0.3); setTimeout(() => playTone(100, 0.3, 'sawtooth', 0.2), 150); }
+else if (type.name.includes('蜘蛛')) { playTone(400, 0.1, 'square', 0.3); setTimeout(() => playTone(200, 0.2, 'square', 0.2), 80); }
+else if (type.name.includes('苦力怕')) { playTone(100, 0.05, 'square', 0.4); setTimeout(() => playTone(80, 0.05, 'square', 0.4), 30); setTimeout(() => playTone(60, 0.4, 'sawtooth', 0.5), 60); }
+else if (type.name.includes('末影人')) { playTone(500, 0.1, 'square', 0.3); setTimeout(() => playTone(400, 0.1, 'square', 0.25), 80); setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.3), 150); }
+}
+function playLevelUpSound() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'square', 0.25), i * 100)); }
+
+const songs = [
+{ tempo: 0.5, notes: [{f:294,l:1},{f:0,l:0.5},{f:330,l:1},{f:294,l:0.5},{f:262,l:1.5},{f:247,l:0.5},{f:220,l:2},{f:0,l:1},{f:262,l:1},{f:294,l:0.5},{f:330,l:1},{f:294,l:0.5},{f:262,l:1.5},{f:247,l:0.5},{f:220,l:2},{f:196,l:1},{f:220,l:2}] },
+{ tempo: 0.4, notes: [{f:220,l:1.5},{f:0,l:0.5},{f:247,l:1.5},{f:262,l:0.5},{f:220,l:1.5},{f:0,l:0.5},{f:196,l:2},{f:0,l:1},{f:247,l:1.5},{f:262,l:0.5},{f:294,l:1.5},{f:262,l:0.5},{f:247,l:1.5},{f:220,l:0.5},{f:196,l:2},{f:0,l:1},{f:220,l:1.5},{f:247,l:1.5},{f:220,l:3}] },
+{ tempo: 0.6, notes: [{f:196,l:2},{f:0,l:0.5},{f:247,l:1},{f:262,l:1},{f:247,l:2},{f:0,l:0.5},{f:220,l:1},{f:196,l:1},{f:220,l:2},{f:0,l:1},{f:262,l:1},{f:294,l:1},{f:262,l:2},{f:0,l:0.5},{f:247,l:1},{f:220,l:1},{f:196,l:3}] },
+{ tempo: 0.45, notes: [{f:330,l:0.75},{f:0,l:0.25},{f:349,l:0.75},{f:0,l:0.25},{f:330,l:0.75},{f:294,l:0.75},{f:262,l:1.5},{f:0,l:0.5},{f:294,l:0.75},{f:0,l:0.25},{f:330,l:0.75},{f:294,l:0.75},{f:262,l:1.5},{f:247,l:0.75},{f:262,l:1.5},{f:0,l:0.5},{f:294,l:0.75},{f:330,l:0.75},{f:349,l:0.75},{f:330,l:0.75},{f:294,l:1.5},{f:262,l:1.5}] },
+{ tempo: 0.55, notes: [{f:165,l:1},{f:196,l:1},{f:220,l:1},{f:247,l:1},{f:262,l:2},{f:0,l:0.5},{f:247,l:1},{f:220,l:1},{f:196,l:1},{f:165,l:2},{f:0,l:1},{f:165,l:1},{f:196,l:1},{f:220,l:1},{f:247,l:1},{f:262,l:2},{f:247,l:1},{f:220,l:1},{f:196,l:1},{f:165,l:3}] }
+];
+
+function playBGM() {
+if (!audioCtx || isBgmPlaying) return;
+isBgmPlaying = true;
+bgmGain = audioCtx.createGain();
+bgmGain.connect(audioCtx.destination);
+bgmGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+let currentSong = 0;
+function playSong(songIndex) {
+if (!isBgmPlaying) return;
+const song = songs[songIndex];
+let time = audioCtx.currentTime;
+let noteIndex = 0;
+function playNote() {
+if (!isBgmPlaying) return;
+const note = song.notes[noteIndex];
+if (note.f > 0) {
+const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+o.type = 'triangle'; o.frequency.setValueAtTime(note.f, time);
+g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(0.5, time + 0.1);
+g.gain.linearRampToValueAtTime(0.25, time + note.l * song.tempo * 0.7);
+g.gain.linearRampToValueAtTime(0, time + note.l * song.tempo);
+o.connect(g); g.connect(bgmGain); o.start(time); o.stop(time + note.l * song.tempo);
+const bass = audioCtx.createOscillator(), bg = audioCtx.createGain();
+bass.type = 'sine'; bass.frequency.setValueAtTime(note.f / 2, time);
+bg.gain.setValueAtTime(0, time); bg.gain.linearRampToValueAtTime(0.25, time + 0.15);
+bg.gain.linearRampToValueAtTime(0, time + note.l * song.tempo);
+bass.connect(bg); bg.connect(bgmGain); bass.start(time); bass.stop(time + note.l * song.tempo);
+}
+time += note.l * song.tempo;
+noteIndex++;
+if (noteIndex >= song.notes.length) {
+currentSong = (currentSong + 1) % songs.length;
+setTimeout(() => playSong(currentSong), 500);
+} else {
+setTimeout(playNote, note.l * song.tempo * 1000);
+}
+}
+playNote();
+}
+playSong(0);
+}
+
+function stopBGM() { isBgmPlaying = false; if (bgmGain) { bgmGain.disconnect(); bgmGain = null; } }
+function toggleBGM() { initAudio(); if (isBgmPlaying) { stopBGM(); document.getElementById('bgmIcon').textContent = '🔇'; document.getElementById('bgmIcon2').textContent = '🔇'; } else { playBGM(); document.getElementById('bgmIcon').textContent = '🔊'; document.getElementById('bgmIcon2').textContent = '🔊'; } }
+
+let state = { mode: 'practice', xp: 0, level: 1, combo: 0, hp: 100, score: 0, monstersKilled: 0, startTime: 0, difficulty: 'normal', monsters: [], currentLetter: '', inventory: [] };
+let gameLoop = null;
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const keyboardLayout = ['QWERTYUIOP'.split(''), 'ASDFGHJKL'.split(''), 'ZXCVBNM'.split('')];
+const blockTypes = [{t: 'dirt', i: '🟫', x: 10}, {t: 'stone', i: '⬜', x: 20}, {t: 'coal', i: '⚫', x: 30}, {t: 'iron', i: '⚪', x: 50}, {t: 'gold', i: '🟡', x: 100}, {t: 'diamond', i: '💎', x: 200}];
+const monsterTypes = [{name: '🧟 僵尸', len: 1, score: 10, damage: 10, speed: 8}, {name: '🕷️ 蜘蛛', len: 2, score: 20, damage: 15, speed: 7}, {name: '💣 苦力怕', len: 3, score: 40, damage: 25, speed: 5}, {name: '👽 末影人', len: 4, score: 80, damage: 30, speed: 4}];
+const diffSettings = { easy: {speed: 0.8, damage: 0.7, scoreMult: 1}, normal: {speed: 1, damage: 1, scoreMult: 1.5}, hard: {speed: 1.5, damage: 1.3, scoreMult: 2} };
+
+function createBgBlocks() {
+const bg = document.getElementById('bgBlocks');
+const colors = ['#5D4037', '#757575', '#424242', '#3E2723'];
+for (let i = 0; i < 25; i++) {
+const block = document.createElement('div');
+block.className = 'bg-block';
+block.style.left = Math.random() * 100 + '%';
+block.style.top = Math.random() * 100 + '%';
+block.style.background = colors[Math.floor(Math.random() * colors.length)];
+block.style.transform = 'rotate(' + (Math.random() * 90) + 'deg)';
+bg.appendChild(block);
+}
+}
+
+function show(id) {
+document.querySelectorAll('.container').forEach(el => el.classList.add('hidden'));
+document.getElementById('gameOver').classList.add('hidden');
+document.getElementById(id).classList.remove('hidden');
+document.getElementById('backBtn').classList.toggle('hidden', id === 'menu');
+if (id === 'practice') createBgBlocks();
+}
+
+function showMenu() { stopGame(); show('menu'); }
+
+function startPractice() {
+initAudio(); playBGM();
+state = {...state, mode: 'practice', xp: 0, level: 1, combo: 0, inventory: []};
+show('practice');
+createGrid();
+createKeyboard();
+pickLetter();
+updateStats();
+updateInventory();
+}
+
+function startStory() { show('story'); }
+
+function startGame(diff) {
+initAudio(); playBGM();
+state = { mode: 'challenge', difficulty: diff, hp: 100, score: 0, monstersKilled: 0, startTime: Date.now(), monsters: [], inventory: [] };
+show('game');
+document.getElementById('gameTitle').textContent = '⚔️ 闯关模式 - ' + diff.toUpperCase();
+renderChallenge();
+spawnMonster();
+gameLoop = setInterval(updateGame, 100);
+}
+
+function createGrid() {
+const grid = document.getElementById('grid');
+grid.innerHTML = '';
+for (let i = 0; i < 15; i++) {
+const letter = letters[Math.floor(Math.random() * letters.length)];
+const bt = blockTypes[Math.floor(Math.random() * 6)];
+const block = document.createElement('div');
+block.className = 'block block-' + bt.t;
+block.innerHTML = '<span class="block-letter">' + letter + '</span>';
+block.dataset.letter = letter;
+block.dataset.type = bt.t;
+block.onclick = () => clickBlock(letter);
+grid.appendChild(block);
+}
+}
+
+function createKeyboard() {
+const kb = document.getElementById('keyboard');
+kb.innerHTML = '';
+keyboardLayout.forEach(row => {
+const rowDiv = document.createElement('div');
+rowDiv.className = 'key-row';
+row.forEach(letter => {
+const key = document.createElement('div');
+key.className = 'key';
+key.textContent = letter;
+key.id = 'key-' + letter;
+rowDiv.appendChild(key);
+});
+kb.appendChild(rowDiv);
+});
+}
+
+function pickLetter() {
+const blocks = document.querySelectorAll('.block-letter');
+const available = Array.from(blocks).map(el => el.textContent);
+if (available.length === 0) { createGrid(); pickLetter(); return; }
+state.currentLetter = available[Math.floor(Math.random() * available.length)];
+document.getElementById('target').textContent = state.currentLetter;
+document.querySelectorAll('.key').forEach(k => k.classList.remove('active'));
+const key = document.getElementById('key-' + state.currentLetter);
+if (key) key.classList.add('active');
+}
+
+function clickBlock(letter) {
+if (letter === state.currentLetter) mineBlock();
+else { state.combo = 0; updateStats(); }
+}
+
+function mineBlock() {
+const be = document.querySelector('.block[data-letter="' + state.currentLetter + '"]');
+if (!be) return;
+const bt = blockTypes.find(b => b.t === be.dataset.type) || blockTypes[0];
+playMineSound(bt.t);
+const xp = Math.floor(bt.x * (1 + state.combo * 0.1));
+state.xp += xp;
+state.combo++;
+state.inventory.push(bt);
+const newLevel = Math.floor(state.xp / 200) + 1;
+if (newLevel > state.level) { state.level = newLevel; playLevelUpSound(); showAchievement('升级拉！', '现在是 ' + newLevel + ' 级矿工！', '⬆️'); }
+updateStats();
+updateInventory();
+showMessage('+' + xp + ' 经验！');
+be.classList.add('block-minecrafted');
+setTimeout(() => { be.remove(); addNewBlock(); pickLetter(); }, 300);
+}
+
+function addNewBlock() {
+const grid = document.getElementById('grid');
+if (grid.children.length >= 15) return;
+const letter = letters[Math.floor(Math.random() * letters.length)];
+const bt = blockTypes[Math.floor(Math.random() * 6)];
+const block = document.createElement('div');
+block.className = 'block block-' + bt.t;
+block.innerHTML = '<span class="block-letter">' + letter + '</span>';
+block.dataset.letter = letter;
+block.dataset.type = bt.t;
+block.onclick = () => clickBlock(letter);
+grid.appendChild(block);
+}
+function updateStats() {
+document.getElementById('xp').textContent = state.xp;
+document.getElementById('level').textContent = state.level;
+document.getElementById('combo').textContent = state.combo;
+}
+
+function updateInventory() {
+const slots = document.querySelectorAll('.inv-slot');
+const counts = {};
+state.inventory.forEach(item => { counts[item.t] = (counts[item.t] || 0) + 1; });
+const rarityOrder = ['diamond', 'gold', 'iron', 'coal', 'stone', 'dirt'];
+const stacked = [];
+rarityOrder.forEach(type => { if (counts[type]) { const item = blockTypes.find(b => b.t === type); stacked.push({...item, count: counts[type]}) } });
+slots.forEach((slot, i) => { slot.innerHTML = ''; slot.classList.remove('filled') });
+stacked.slice(0, 9).forEach((item, i) => { const slot = slots[i]; slot.innerHTML = '<span style="font-size:18px">' + item.i + '</span>' + (item.count > 1 ? '<span class="inv-count">' + item.count + '</span>' : ''); slot.classList.add('filled'); });
+}
+
+function showMessage(text, color) {
+color = color || '#7CFC00';
+const m = document.getElementById('message');
+m.textContent = text; m.style.color = color; m.classList.add('show');
+setTimeout(() => m.classList.remove('show'), 1000);
+}
+
+function showAchievement(title, text, icon) {
+const a = document.getElementById('achievement');
+document.getElementById('achievementIcon').textContent = icon;
+document.getElementById('achievementText').textContent = text;
+a.classList.add('show');
+setTimeout(() => a.classList.remove('show'), 2000);
+}
+
+function renderChallenge() {
+const hpPct = (state.hp / 100) * 100;
+const hpBar = document.getElementById('hpBar');
+hpBar.style.width = hpPct + '%';
+hpBar.className = 'hp-bar ' + (hpPct > 60 ? '' : hpPct > 30 ? 'medium' : 'low');
+document.getElementById('hpText').textContent = state.hp;
+document.getElementById('score').textContent = state.score;
+const area = document.getElementById('gameArea');
+area.innerHTML = '';
+state.monsters.forEach(m => {
+const div = document.createElement('div');
+div.className = 'monster' + (m.progress > 70 ? ' danger' : '');
+div.innerHTML = '<span class="monster-icon">' + m.type.name.split(' ')[0] + '</span>' +
+'<span class="monster-word">' + m.word.split('').map((l, i) => '<span class="' + (i < m.typed.length ? 'typed' : '') + '">' + l + '</span>').join('') + '</span>' +
+'<div class="monster-bar"><div class="monster-progress" style="width:' + m.progress + '%"></div></div>';
+area.appendChild(div);
+});
+}
+
+function spawnMonster() {
+if (state.mode !== 'challenge') return;
+const ds = diffSettings[state.difficulty];
+const types = state.difficulty === 'easy' ? monsterTypes.slice(0, 2) : state.difficulty === 'normal' ? monsterTypes.slice(0, 3) : monsterTypes;
+const type = types[Math.floor(Math.random() * types.length)];
+let word = '';
+for (let i = 0; i < type.len; i++) word += letters[Math.floor(Math.random() * letters.length)];
+state.monsters.push({type, word, typed: '', progress: 0, speed: type.speed * ds.speed});
+playMonsterSpawnSound(type);
+renderChallenge();
+setTimeout(spawnMonster, Math.max(1500, 4000 - ds.speed * 500));
+}
+
+function updateGame() {
+if (state.mode !== 'challenge') return;
+const ds = diffSettings[state.difficulty];
+state.monsters.forEach((m, i) => { m.progress += m.speed * 0.5; });
+// 只更新进度条宽度，不重新渲染整个列表
+state.monsters.forEach((m, i) => {
+const bars = document.querySelectorAll('.monster-progress');
+if (bars[i]) bars[i].style.width = m.progress + '%';
+});
+state.monsters = state.monsters.filter(m => {
+if (m.progress >= 100) { playHurtSound(); state.hp -= Math.floor(m.type.damage * ds.damage); state.combo = 0; showMessage('-' + Math.floor(m.type.damage * ds.damage) + ' HP！', '#FF6B6B'); return false; }
+return true;
+});
+// 如果有怪物死亡，才重新渲染
+if (state.monsters.length < document.querySelectorAll('.monster').length) { renderChallenge(); }
+if (state.hp <= 0) gameOver();
+}
+
+function gameOver() {
+stopGame();
+const time = Math.floor((Date.now() - state.startTime) / 1000);
+document.getElementById('overStats').innerHTML = '<div><span class="stat-label">存活时间</span><span class="stat-value">' + time + ' 秒</span></div><div><span class="stat-label">击杀怪物</span><span class="stat-value">' + state.monstersKilled + ' 只</span></div><div><span class="stat-label">获得分数</span><span class="stat-value">' + state.score + '</span></div>';
+document.getElementById('gameOver').classList.remove('hidden');
+}
+
+function stopGame() { state.mode = 'menu'; if (gameLoop) clearInterval(gameLoop); }
+function restart() { document.getElementById('gameOver').classList.add('hidden'); startGame(state.difficulty); }
+
+document.getElementById('btnPractice').onclick = startPractice;
+document.getElementById('btnChallenge').onclick = startStory;
+document.getElementById('btnEasy').onclick = function() { startGame('easy'); };
+document.getElementById('btnNormal').onclick = function() { startGame('normal'); };
+document.getElementById('btnHard').onclick = function() { startGame('hard'); };
+
+document.addEventListener('keydown', function(e) {
+const key = e.key.toUpperCase();
+if (key.length === 1 && letters.includes(key)) {
+if (state.mode === 'practice' && key === state.currentLetter) mineBlock();
+else if (state.mode === 'challenge' && state.monsters.length > 0) {
+const m = state.monsters[0];
+if (key === m.word[m.typed.length]) {
+m.typed += key; playHitSound();
+if (m.typed === m.word) {
+const ds = diffSettings[state.difficulty];
+state.score += Math.floor(m.type.score * ds.scoreMult * (1 + state.combo * 0.1));
+state.monstersKilled++; state.combo++;
+playMonsterDeathSound(m.type);
+if (state.combo % 5 === 0) { state.hp = Math.min(100, state.hp + 5); showMessage('+5 HP 回血！', '#7CFC00'); }
+state.monsters.shift();
+showMessage('+' + Math.floor(m.type.score * ds.scoreMult) + ' 分！');
+}
+renderChallenge();
+} else { state.combo = 0; }
+}
+}
+});
+</script>

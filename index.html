@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⛏️ Minecraft 键盘大师</title>
+
+<!-- Font: self-hosted fallback pattern -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/animations.css">
+
+<style>
+/* Inline fallback for when Google Fonts is blocked */
+@font-face {
+  font-family: 'Press Start 2P Fallback';
+  src: local('Courier New'), local('monospace');
+}
+/* Lesson select grid */
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--gap-sm);
+  width: 100%;
+  max-width: 800px;
+}
+.boss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--gap-sm);
+  width: 100%;
+  max-width: 800px;
+  margin-top: var(--gap-sm);
+}
+.section-title {
+  color: var(--gold);
+  font-size: var(--font-sm);
+  text-align: center;
+  margin: var(--gap-md) 0 var(--gap-sm);
+}
+/* Lesson progress bar in practice */
+.lesson-progress-bar {
+  width: 100%;
+  max-width: 400px;
+  height: 10px;
+  background: #1a1a1a;
+  border: 2px solid #0f0f0f;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.lesson-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--green-dark));
+  transition: width 0.2s;
+}
+</style>
+</head>
+<body>
+
+<!-- Background decoration -->
+<div class="bg-blocks" id="bgBlocks"></div>
+
+<!-- Back button (shared) -->
+<button class="back hidden" id="backBtn" onclick="showMenu()">← 返回</button>
+
+<!-- ===== MAIN MENU ===== -->
+<div class="container" id="menu">
+  <h1>⛏️ Minecraft 键盘大师</h1>
+  <p>选择你的练习模式</p>
+  <div class="buttons">
+    <div class="btn" id="btnPracticeMenu" onclick="showLessonSelect()">
+      <span class="btn-icon">📚</span>
+      <span class="btn-title">课程练习</span>
+      <span class="btn-desc">循序渐进<br>从零学打字</span>
+    </div>
+    <div class="btn" id="btnFreePlay" onclick="startFreePlay()">
+      <span class="btn-icon">⛏️</span>
+      <span class="btn-title">自由挖矿</span>
+      <span class="btn-desc">无限制练习<br>刷经验挖矿</span>
+    </div>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="stats" style="margin-top:15px">
+    <span class="stat"><span>💎</span> 等级: <span id="menuLevel">1</span></span>
+    <span class="stat"><span>🏆</span> 成就: <span id="menuAchs">0</span></span>
+    <span class="stat"><span>📅</span> 连续: <span id="menuStreak">0</span>天</span>
+    <span class="stat bgm-btn" onclick="handleToggleBGM()"><span id="bgmIcon3">🔇</span></span>
+  </div>
+
+  <button class="profile-btn" onclick="handleResetProgress()" style="margin-top:8px;font-size:8px;opacity:0.5">🔄 重置进度</button>
+</div>
+
+<!-- ===== LESSON SELECT ===== -->
+<div class="container hidden" id="lessonSelect">
+  <div class="header">📚 课程选择</div>
+  <p>循序渐进，从 Home Row 开始解锁整个键盘！</p>
+
+  <div class="section-title">📖 课程</div>
+  <div class="lesson-grid" id="lessonGrid"></div>
+
+  <div class="section-title">⚔️ Boss 试炼</div>
+  <div class="boss-grid" id="bossGrid"></div>
+</div>
+
+<!-- ===== PRACTICE MODE ===== -->
+<div class="container hidden" id="practice">
+  <!-- Lesson info -->
+  <div class="header">
+    <span id="lessonTitle">第 1 课</span> — <span id="lessonSubtitle">Home Row</span>
+  </div>
+  <p id="lessonDesc" style="max-width:600px">课程描述</p>
+
+  <!-- Stats row -->
+  <div class="stats">
+    <span class="stat"><span>💎</span> 经验: <span id="xp">0</span></span>
+    <span class="stat"><span>⭐</span> 等级: <span id="level">1</span></span>
+    <span class="stat"><span>🔥</span> 连击: <span id="combo">0</span></span>
+    <span class="stat"><span>🎯</span> 准确率: <span id="accuracy">100%</span></span>
+    <span class="stat"><span>⚡</span> WPM: <span id="wpm">0</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleBGM()"><span id="bgmIcon">🔇</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleSFX()"><span id="sfxIcon">🔔</span></span>
+  </div>
+
+  <!-- Lesson intro (new keys display) -->
+  <div id="lessonIntro"></div>
+
+  <!-- Progress -->
+  <div class="lesson-progress-bar">
+    <div class="lesson-progress-fill" id="lessonProgressBar" style="width:0%"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;width:100%;max-width:400px;font-size:9px;color:var(--text-muted)">
+    <span id="lessonProgressText">0/20</span>
+    <span>准确率: <span id="lessonAccuracy" style="color:var(--green)">100%</span></span>
+  </div>
+
+  <!-- Game area: target + grid + keyboard -->
+  <div class="game-area">
+    <div class="target">
+      <div class="target-label">按下方块上的字母！</div>
+      <div class="target-letter" id="target">A</div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- Hand diagrams + Keyboard -->
+  <div class="keyboard-wrapper">
+    <div id="handsDisplay"></div>
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <!-- Inventory -->
+  <div class="inventory" id="inventory">
+    <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+    <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+    <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+  </div>
+</div>
+
+<!-- ===== BOSS BATTLE ===== -->
+<div class="container hidden" id="bossBattle">
+  <div class="header">
+    <span id="bossTitle">Boss 试炼</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="bar">
+    <span>❤️</span>
+    <div class="hp-container"><div class="hp-bar" id="hpBar" style="width:100%"></div></div>
+    <span id="hpText">100</span>
+    <span style="margin-left:15px">⚡ <span id="bossCombo">0</span></span>
+    <span style="margin-left:15px">⭐ <span id="score">0</span></span>
+    <span style="margin-left:15px">⏱️ <span id="bossTimer">2:00</span></span>
+    <span class="bgm-btn" onclick="handleToggleBGM()" style="margin-left:15px"><span id="bgmIcon2">🔇</span></span>
+  </div>
+
+  <!-- Boss display -->
+  <div class="boss-display">
+    <span class="boss-icon" id="bossIcon">🧟</span>
+    <div class="boss-name" id="bossName">僵尸王</div>
+    <p id="bossDesc" style="max-width:500px">Boss 描述</p>
+    <div class="boss-hp-bar">
+      <div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div>
+    </div>
+    <div style="font-size:9px;color:var(--red)">Boss HP: <span id="bossHpText">30/30</span></div>
+  </div>
+
+  <!-- Target word -->
+  <div class="target-word" id="bossWord">WORD</div>
+
+  <!-- Keyboard -->
+  <div class="keyboard-wrapper">
+    <div id="bossHandsDisplay"></div>
+    <div class="keyboard" id="bossKeyboard"></div>
+  </div>
+</div>
+
+<!-- ===== LESSON COMPLETE OVERLAY ===== -->
+<div class="lesson-complete hidden" id="lessonComplete">
+  <h2 id="lcTitle">✅ 顺利通过！</h2>
+  <div class="stars-display" id="lcStars"></div>
+  <div class="stats-box">
+    <div><span class="stat-label">准确率</span><span class="stat-value" id="lcAccuracy">95%</span></div>
+    <div><span class="stat-label">最高连击</span><span class="stat-value" id="lcCombo">12</span></div>
+    <div style="color:var(--text-muted);font-size:var(--font-xs);text-align:center;margin-top:8px" id="lcNext"></div>
+  </div>
+  <div class="btns">
+    <button onclick="showMenu()">🏠 返回菜单</button>
+    <button id="btnBoss" class="hidden" style="background:linear-gradient(180deg,var(--red),#8B0000);border-color:var(--red);color:white">⚔️ 挑战 Boss</button>
+    <button class="primary" id="btnContinue" onclick="continueLesson()">▶ 继续</button>
+  </div>
+</div>
+
+<!-- ===== BOSS RESULT OVERLAY ===== -->
+<div class="game-over hidden" id="bossResult">
+  <h2 id="brTitle">🎉 胜利！</h2>
+  <div id="brIcon" style="font-size:64px">🏆</div>
+  <div class="stats-box" id="brStats"></div>
+  <div class="btns">
+    <button id="btnBossMenu" onclick="showMenu()">🏠 返回菜单</button>
+    <button class="primary" id="btnBossRetry">🔄 再来一次</button>
+  </div>
+</div>
+
+<!-- ===== PAUSE OVERLAY ===== -->
+<div class="pause-overlay hidden" id="pauseOverlay">
+  <h2>⏸️ 暂停中</h2>
+  <p>按 ESC 继续</p>
+  <div class="btns">
+    <button onclick="togglePause()">▶ 继续游戏</button>
+    <button onclick="showMenu()">🏠 返回菜单</button>
+  </div>
+</div>
+
+<!-- ===== SHARED ELEMENTS ===== -->
+<div class="achievement" id="achievement">
+  <div class="achievement-title" id="achievementTitle">🏆 成就解锁！</div>
+  <div class="achievement-icon" id="achievementIcon">⭐</div>
+  <div class="achievement-text" id="achievementText"></div>
+</div>
+
+<div class="message" id="message"></div>
+
+<!-- ===== GAME OVER (kept for free play mode) ===== -->
+<div class="game-over hidden" id="gameOver">
+  <h2>💎 挖矿总结</h2>
+  <div class="stats-box" id="overStats"></div>
+  <div class="btns">
+    <button onclick="showMenu()">返回主菜单</button>
+    <button class="primary" onclick="startFreePlay()">再来一次</button>
+  </div>
+</div>
+
+<!-- ===== SCRIPTS (order matters!) ===== -->
+<script src="js/constants.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/curriculum.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/challenge.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+/* === Free Play Mode ===
+ * A lightweight mode that lets kids practice freely with all keys.
+ * Uses existing practice infrastructure but without curriculum constraints.
+ */
+
+let freePlayActive = false;
+
+function startFreePlay() {
+  initAudio();
+  if (!isBGMPlaying()) playBGM();
+
+  // Create a synthetic "all keys" lesson
+  const freePlayLesson = {
+    id: 0,
+    title: '自由挖矿',
+    subtitle: '全键盘',
+    description: '自由练习，所有字母随机出现。适合热身和刷经验！',
+    newKeys: LETTERS.slice(),
+    fingerZones: ['PL', 'RL', 'ML', 'IL', 'IR', 'MR', 'RR', 'PR'],
+    practiceKeys: LETTERS.slice(),
+    practicePatterns: LETTERS.slice(),
+    roundsRequired: 999,  // Infinite
+    accuracyTarget: 0
+  };
+
+  // Start session
+  if (!App.state.sessionStartTime) {
+    startSession(App.state);
+  }
+
+  App.mode = 'practice';
+  App.paused = false;
+  practiceState = {
+    lesson: freePlayLesson,
+    roundIndex: 0,
+    totalRounds: 999,
+    content: [],
+    currentTarget: '',
+    blockElements: [],
+    roundHits: 0,
+    roundMisses: 0,
+    lastKeyTime: Date.now(),
+    completed: false
+  };
+
+  hideAllOverlays();
+  showScreen('practice');
+
+  document.getElementById('lessonTitle').textContent = '⛏️ 自由挖矿';
+  document.getElementById('lessonSubtitle').textContent = '全键盘练习';
+  document.getElementById('lessonDesc').textContent = '自由练习，所有字母随机出现。适合热身和刷经验！';
+
+  // Hide lesson intro
+  const introDiv = document.getElementById('lessonIntro');
+  if (introDiv) introDiv.innerHTML = '';
+
+  // Hide progress bar
+  document.getElementById('lessonProgressBar').style.width = '0%';
+  document.getElementById('lessonProgressText').textContent = '∞';
+  document.getElementById('lessonAccuracy').textContent = '100%';
+
+  renderKeyboard('keyboard');
+  renderHands('handsDisplay', null);
+  createPracticeGrid();
+  pickPracticeTarget();
+  updatePracticeStats(App.state);
+  updateInventoryUI(App.state);
+  updateBGMIcons(isBGMPlaying());
+}
+
+// Override completeLesson for free play (never ends, but save on exit)
+const originalCompleteLesson = completeLesson;
+completeLesson = function() {
+  if (practiceState.lesson && practiceState.lesson.id === 0) {
+    // Free play - just save and continue
+    recordDailySession(App.state);
+    saveState(App.state);
+    return;
+  }
+  originalCompleteLesson();
+};
+
+// Update menu stats
+const originalShowMenu = showMenu;
+showMenu = function() {
+  // Save before going to menu
+  if (App.mode === 'practice') {
+    recordDailySession(App.state);
+    saveState(App.state);
+  }
+  originalShowMenu();
+
+  // Update menu stats display
+  document.getElementById('menuLevel').textContent = App.state.level;
+  document.getElementById('menuAchs').textContent = App.state.achievements.length;
+  document.getElementById('menuStreak').textContent = App.state.streakDays;
+};
+</script>
+
+</body>
+</html>
