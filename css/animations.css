@@ -7,18 +7,31 @@
   100% { transform: scale(0) rotate(180deg); opacity: 0; }
 }
 
-/* Key feedback — wrong key */
+/* Key feedback — wrong: shake + red flash via ::before overlay */
 @keyframes key-wrong {
-  0%, 100% { background: #A04040; transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes key-flash-red {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-/* Key feedback — correct key */
-@keyframes key-correct {
-  0% { background: var(--gray-light); }
-  50% { background: #6B9B37; }
-  100% { background: var(--gray-light); }
+/* Key feedback — correct: green flash via ::before overlay */
+@keyframes key-flash-green {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Target key ambient pulse */
+@keyframes key-target-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
 }
 
 /* Screen flash on wrong answer (subtle) */

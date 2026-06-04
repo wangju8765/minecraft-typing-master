@@ -34,15 +34,15 @@
   --diamond-dark: #26C6DA;
 
   /* Finger zone colors */
-  --finger-pinky-l:    #D48888;
-  --finger-ring-l:     #D49B88;
-  --finger-middle-l:   #C4B050;
-  --finger-index-l:    #8CAC50;
-  --finger-index-r:    #5CA0A0;
-  --finger-middle-r:   #6B80B8;
-  --finger-ring-r:     #8C7CB0;
-  --finger-pinky-r:    #C488A0;
-  --finger-thumb:      #999999;
+  --finger-pinky-l:    #C46060;
+  --finger-ring-l:     #C47850;
+  --finger-middle-l:   #B8A040;
+  --finger-index-l:    #78A840;
+  --finger-index-r:    #50A098;
+  --finger-middle-r:   #6078B8;
+  --finger-ring-r:     #8868B8;
+  --finger-pinky-r:    #B86898;
+  --finger-thumb:      #6A6A6A;
 
   /* Spacing */
   --gap-xs: 4px;

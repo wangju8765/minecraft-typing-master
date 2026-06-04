@@ -45,11 +45,11 @@ const FINGER_ZONE_CLASS = {
   'TH': 'zone-thumb'
 };
 
-// Finger zone → color (visible but not neon)
+// Finger zone → color (matches keyboard key highlight tones)
 const FINGER_COLORS = {
-  'PL': '#D48888', 'RL': '#D49B88', 'ML': '#C4B050', 'IL': '#8CAC50',
-  'IR': '#5CA0A0', 'MR': '#6B80B8', 'RR': '#8C7CB0', 'PR': '#C488A0',
-  'TH': '#999999'
+  'PL': '#C46060', 'RL': '#C47850', 'ML': '#B8A040', 'IL': '#78A840',
+  'IR': '#50A098', 'MR': '#6078B8', 'RR': '#8868B8', 'PR': '#B86898',
+  'TH': '#6A6A6A'
 };
 
 // Home row keys

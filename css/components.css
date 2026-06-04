@@ -154,34 +154,36 @@
   max-width: 520px;
   padding: 0 10px;
   font-size: 22px;
-  opacity: 0.7;
+  opacity: 0.85;
   pointer-events: none;
 }
 .hand-left, .hand-right {
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
 .hand-finger {
-  width: 16px;
-  height: 32px;
+  width: 17px;
+  height: 34px;
   border-radius: 8px 8px 4px 4px;
-  transition: transform 0.2s, opacity 0.2s;
-  opacity: 0.5;
+  transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+  opacity: 0.55;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
 }
 .hand-finger.active-finger {
-  transform: translateY(-4px);
+  transform: translateY(-6px);
   opacity: 1;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
 }
 
 .keyboard {
-  background: #3A3A3A;
-  border: 4px solid #555;
+  background: #1a1a1a;
+  border: 4px solid #111;
   border-radius: var(--radius-md);
   padding: 15px;
   display: flex;
   flex-direction: column;
   gap: var(--key-gap);
-  box-shadow: 0 6px 0 #1a1a1a;
+  box-shadow: 0 6px 0 #0a0a0a, inset 0 1px 0 rgba(255,255,255,0.03);
   position: relative;
 }
 .key-row {
@@ -192,50 +194,144 @@
 .key {
   width: var(--key-size);
   height: var(--key-size);
-  background: linear-gradient(180deg, #C8C8C8, #909090);
-  border: 2px solid #555;
+  /* Default: neutral dark (keys without finger zone) */
+  background: linear-gradient(180deg, #4A4A4A 0%, #333 40%, #222 100%);
+  border: 2px solid #2a2a2a;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  color: #1a1a1a;
+  font-size: 17px;
+  color: #DDD;
   font-weight: bold;
-  box-shadow: 0 4px 0 #505050;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  box-shadow: 0 4px 0 #1a1a1a;
   transition: all 0.08s ease-out;
   position: relative;
+  overflow: hidden;
 }
+/* Color flash overlay */
+.key::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.05s;
+}
+/* ── Finger zone colors — rich dark blocks, one per finger ── */
+/* Left pinky  → warm rose */
+.key.zone-pinky-l {
+  background: linear-gradient(180deg, #C46060 0%, #9B3535 40%, #6B1818 100%);
+  border-color: #5A1010;
+  box-shadow: 0 4px 0 #3A0808;
+  color: #FFE0E0;
+}
+/* Left ring → terracotta / copper */
+.key.zone-ring-l {
+  background: linear-gradient(180deg, #C47850 0%, #9B5535 40%, #6B3518 100%);
+  border-color: #5A2510;
+  box-shadow: 0 4px 0 #3A1808;
+  color: #FFE8D8;
+}
+/* Left middle → olive gold */
+.key.zone-middle-l {
+  background: linear-gradient(180deg, #B8A040 0%, #8B7520 40%, #5A4A10 100%);
+  border-color: #4A3A08;
+  box-shadow: 0 4px 0 #2A2000;
+  color: #FFF8D0;
+}
+/* Left index → forest green */
+.key.zone-index-l {
+  background: linear-gradient(180deg, #78A840 0%, #5A7528 40%, #3A4E10 100%);
+  border-color: #2A3E08;
+  box-shadow: 0 4px 0 #1A2E00;
+  color: #E0FFD0;
+}
+/* Right index → deep teal */
+.key.zone-index-r {
+  background: linear-gradient(180deg, #50A098 0%, #2A7068 40%, #184840 100%);
+  border-color: #103830;
+  box-shadow: 0 4px 0 #082820;
+  color: #D0FFF8;
+}
+/* Right middle → steel blue */
+.key.zone-middle-r {
+  background: linear-gradient(180deg, #6078B8 0%, #3A4A8B 40%, #203060 100%);
+  border-color: #182850;
+  box-shadow: 0 4px 0 #101838;
+  color: #D8E0FF;
+}
+/* Right ring → amethyst purple */
+.key.zone-ring-r {
+  background: linear-gradient(180deg, #8868B8 0%, #5A3A8B 40%, #382060 100%);
+  border-color: #281850;
+  box-shadow: 0 4px 0 #181038;
+  color: #E8D8FF;
+}
+/* Right pinky → magenta / plum */
+.key.zone-pinky-r {
+  background: linear-gradient(180deg, #B86898 0%, #8B3A6B 40%, #602040 100%);
+  border-color: #501838;
+  box-shadow: 0 4px 0 #381028;
+  color: #FFD8E8;
+}
+/* Thumb → neutral dark */
+.key.zone-thumb {
+  background: linear-gradient(180deg, #5A5A5A 0%, #3D3D3D 40%, #282828 100%);
+  border-color: #2A2A2A;
+  box-shadow: 0 4px 0 #1A1A1A;
+  color: #DDD;
+}
+
+/* ── Home Row: golden bottom-edge accent ── */
+.key.home-row-key {
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 4px 0 #1a1a1a, 0 5px 0 rgba(255, 215, 0, 0.25);
+}
+/* Override the zone shadow for home row — merge gold glow */
+.key.home-row-key.zone-pinky-l    { box-shadow: 0 4px 0 #3A0808, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-ring-l     { box-shadow: 0 4px 0 #3A1808, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-middle-l   { box-shadow: 0 4px 0 #2A2000, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-index-l    { box-shadow: 0 4px 0 #1A2E00, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-index-r    { box-shadow: 0 4px 0 #082820, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-middle-r   { box-shadow: 0 4px 0 #101838, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-ring-r     { box-shadow: 0 4px 0 #181038, 0 5px 0 rgba(255, 215, 0, 0.25); }
+.key.home-row-key.zone-pinky-r    { box-shadow: 0 4px 0 #381028, 0 5px 0 rgba(255, 215, 0, 0.25); }
+
+/* ── Interaction states (after zones for priority) ── */
 .key.pressed {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #404040;
+  box-shadow: 0 1px 0 #111 !important;
 }
-.key.wrong { animation: key-wrong 0.3s; }
-.key.correct { animation: key-correct 0.3s; }
+.key.correct {
+  animation: none;
+}
+.key.correct::before {
+  background: rgba(124, 252, 0, 0.4);
+  opacity: 1;
+  animation: key-flash-green 0.3s ease-out;
+}
+.key.wrong {
+  animation: key-wrong 0.35s ease-out;
+}
+.key.wrong::before {
+  background: rgba(255, 60, 60, 0.5);
+  opacity: 1;
+  animation: key-flash-red 0.35s ease-out;
+}
 
-/* Finger zone colors — subtle colored top on each key */
-.key.zone-pinky-l    { background: linear-gradient(180deg, #E8D0D0 0%, #C8C0C0 35%, #909090 100%); }
-.key.zone-ring-l     { background: linear-gradient(180deg, #E8D4CC 0%, #C8C2BC 35%, #909090 100%); }
-.key.zone-middle-l   { background: linear-gradient(180deg, #DDD8B8 0%, #C4C0B0 35%, #909090 100%); }
-.key.zone-index-l    { background: linear-gradient(180deg, #CCD8B8 0%, #BCC0B0 35%, #909090 100%); }
-.key.zone-index-r    { background: linear-gradient(180deg, #B8D4D0 0%, #B0C0BC 35%, #909090 100%); }
-.key.zone-middle-r   { background: linear-gradient(180deg, #BCC0D8 0%, #B0B4C4 35%, #909090 100%); }
-.key.zone-ring-r     { background: linear-gradient(180deg, #CCC0D8 0%, #BCB4C4 35%, #909090 100%); }
-.key.zone-pinky-r    { background: linear-gradient(180deg, #D8C0D0 0%, #C4B4BC 35%, #909090 100%); }
-.key.zone-thumb      { /* thumb keys keep default gray */ }
-
-/* Active target key — green highlight like original */
+/* ── Active target key: pulsing green glow ── */
 .key.key-target {
-  background: linear-gradient(180deg, #7CFC00, #32CD32) !important;
-  border-color: #228B22 !important;
-  color: #1a1a1a;
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #228B22;
+  background: linear-gradient(180deg, #8CFF40 0%, #4AE020 40%, #28A010 100%) !important;
+  border-color: #1A8010 !important;
+  color: #0A2A00;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+  box-shadow: 0 0 18px rgba(124, 252, 0, 0.5), 0 4px 0 #1A6010 !important;
+  animation: key-target-pulse 1.2s ease-in-out infinite;
   z-index: 2;
-}
-
-/* Home row keys — subtle indicator only */
-.key.home-row-key {
-  /* no extra styling — finger zone colors are sufficient */
 }
 
 /* Space key */

@@ -54,20 +54,22 @@ function highlightTargetKey(key) {
   if (keyEl) keyEl.classList.add('key-target');
 }
 
-// Flash a key as correct (green)
+// Flash a key as correct (green glow via ::before)
 function flashKeyCorrect(key) {
   const keyEl = document.getElementById('key-' + key);
   if (!keyEl) return;
+  keyEl.classList.remove('wrong');
   keyEl.classList.add('correct');
-  keyEl.addEventListener('animationend', () => keyEl.classList.remove('correct'), { once: true });
+  setTimeout(() => keyEl.classList.remove('correct'), 300);
 }
 
-// Flash a key as wrong (red shake)
+// Flash a key as wrong (shake + red flash via ::before)
 function flashKeyWrong(key) {
   const keyEl = document.getElementById('key-' + key);
   if (!keyEl) return;
+  keyEl.classList.remove('correct');
   keyEl.classList.add('wrong');
-  keyEl.addEventListener('animationend', () => keyEl.classList.remove('wrong'), { once: true });
+  setTimeout(() => keyEl.classList.remove('wrong'), 350);
 }
 
 // Mark a key as pressed (physical press feedback)
