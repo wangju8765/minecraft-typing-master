@@ -469,7 +469,7 @@ function startFreePlay() {
   document.getElementById('lessonProgressText').textContent = '∞';
   document.getElementById('lessonAccuracy').textContent = '100%';
 
-  renderKeyboard('keyboard');
+  renderKeyboard('keyboard', needsNumberRow(freePlayLesson.practiceKeys));
   renderHands('handsDisplay', null);
   createPracticeGrid();
   pickPracticeTarget();
