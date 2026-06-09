@@ -24,6 +24,7 @@ function startLesson(lessonId) {
 
   App.mode = 'practice';
   App.paused = false;
+  if (typeof challengeTrackModeUsed === 'function') challengeTrackModeUsed('practice');
 
   practiceState = {
     lesson: lesson,
@@ -233,6 +234,7 @@ function minePracticeBlock(letter) {
   addToInventory(App.state, bt);
   // Daily challenge: free mine (free play mode id === 0)
   if (practiceState.lesson && practiceState.lesson.id === 0 && typeof challengeTrackFreeMine === 'function') challengeTrackFreeMine();
+  if (practiceState.lesson && practiceState.lesson.id === 0 && typeof challengeTrackBlockCollected === 'function') challengeTrackBlockCollected();
 
   // Effects
   if (leveledUp) {
@@ -348,6 +350,7 @@ function completeLesson() {
   App.state._justPerfectLesson = accuracy === 100;
   // Daily challenge: lesson star
   if (stars >= 2 && typeof challengeTrackLessonStar === 'function') challengeTrackLessonStar();
+  if (stars >= 3 && typeof challengeTrackLesson3Star === 'function') challengeTrackLesson3Star();
   if (accuracy === 100 && typeof challengeTrackPerfectRound === 'function') challengeTrackPerfectRound();
   // Calculate mode-specific WPM (not global session WPM)
   const elapsedMin = practiceState.startTime ? (Date.now() - practiceState.startTime) / 60000 : 0;

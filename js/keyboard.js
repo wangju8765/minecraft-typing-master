@@ -10,8 +10,8 @@ function renderKeyboard(containerId) {
     const rowDiv = document.createElement('div');
     rowDiv.className = 'key-row';
 
-    if (rowIdx === 1) rowDiv.style.paddingLeft = '22px';
-    if (rowIdx === 2) rowDiv.style.paddingLeft = '50px';
+    if (rowIdx === 2) rowDiv.style.paddingLeft = '22px';
+    if (rowIdx === 3) rowDiv.style.paddingLeft = '50px';
 
     row.forEach(key => {
       const keyEl = document.createElement('div');

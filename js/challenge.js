@@ -5,6 +5,7 @@ let bossState = {
   hp: 0,
   maxHp: 0,
   playerHp: 100,
+  playerMaxHp: 100,
   currentWord: '',
   typedSoFar: '',
   wordsCompleted: 0,
@@ -13,7 +14,12 @@ let bossState = {
   timeLimit: 0,
   timerInterval: null,
   active: false,
-  bossDefeated: false
+  bossDefeated: false,
+  // ── Phase system ──
+  phase: 1,                  // 1 or 2
+  baseDamage: 5,             // per-word base damage from boss def
+  comboDamageCap: 7,         // max combo bonus from boss def
+  usedWords: new Set()       // words already shown this phase
 };
 
 // Start a boss trial
@@ -25,12 +31,14 @@ function startBossTrial(bossId) {
 
   App.mode = 'bossBattle';
   App.paused = false;
+  if (typeof challengeTrackModeUsed === 'function') challengeTrackModeUsed('boss');
 
   bossState = {
     boss: boss,
     hp: boss.hp,
     maxHp: boss.hp,
-    playerHp: 100,
+    playerHp: boss.playerHp,
+    playerMaxHp: boss.playerHp,
     currentWord: '',
     typedSoFar: '',
     wordsCompleted: 0,
@@ -39,17 +47,31 @@ function startBossTrial(bossId) {
     timeLimit: boss.timeLimit,
     timerInterval: null,
     active: true,
-    bossDefeated: false
+    bossDefeated: false,
+    // ── Phase system ──
+    phase: 1,
+    baseDamage: boss.baseDamage,
+    comboDamageCap: boss.comboDamageCap,
+    usedWords: new Set()
   };
 
   // Start session (reset per mode for accurate WPM)
   startSession(App.state);
 
   showScreen('bossBattle');
+
+  // Clean up rage classes from previous battle
+  const screen = document.getElementById('bossBattle');
+  if (screen) screen.classList.remove('boss-phase-2', 'boss-rage-active', 'boss-rage');
+
   document.getElementById('bossName').textContent = boss.name;
   document.getElementById('bossTitle').textContent = boss.title;
   document.getElementById('bossIcon').textContent = boss.icon;
   document.getElementById('bossDesc').textContent = boss.description;
+
+  // Phase indicator
+  const phaseEl = document.getElementById('bossPhase');
+  if (phaseEl) { phaseEl.textContent = '阶段 1/2'; phaseEl.style.color = 'var(--green)'; }
 
   // Render keyboard
   renderKeyboard('bossKeyboard');
@@ -73,17 +95,35 @@ function startBossTrial(bossId) {
   createBgBlocks();
 }
 
-// Pick a random word for the boss
+// Pick a random word for the boss (phase-aware, avoids repeats)
 function pickBossWord() {
   if (!bossState.active) return;
 
-  const pool = bossState.boss.wordPool;
-  // Remove the last word to avoid repeats
-  const available = pool.filter(w => w !== bossState.currentWord);
-  const pool2 = available.length > 0 ? available : pool;
+  const boss = bossState.boss;
+  // Choose pool by phase
+  let pool = bossState.phase === 1 ? boss.wordPool : (boss.phase2WordPool || boss.wordPool);
 
-  bossState.currentWord = pool2[Math.floor(Math.random() * pool2.length)];
+  // Filter out used words
+  const fresh = pool.filter(w => !bossState.usedWords.has(w));
+  let chosen;
+  if (fresh.length > 0) {
+    chosen = fresh[Math.floor(Math.random() * fresh.length)];
+  } else if (boss.allowedKeys) {
+    // Pool exhausted — generate synthetic words
+    const minLen = bossState.phase === 1 ? 3 : 5;
+    const maxLen = bossState.phase === 1 ? 5 : 8;
+    const synthetic = generateBossWordPool(boss.allowedKeys, minLen, maxLen, 10);
+    bossState.usedWords.clear();
+    chosen = synthetic[Math.floor(Math.random() * synthetic.length)];
+  } else {
+    // Fallback: clear history and reuse pool
+    bossState.usedWords.clear();
+    chosen = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  bossState.currentWord = chosen;
   bossState.typedSoFar = '';
+  bossState.usedWords.add(chosen);
 
   renderBossWord();
 }
@@ -127,8 +167,8 @@ function updateBossUI() {
   const hpText = document.getElementById('bossHpText');
   if (hpText) hpText.textContent = `${bossState.hp}/${bossState.maxHp}`;
 
-  // Player HP
-  updateHPBar(bossState.playerHp);
+  // Player HP (uses boss's playerHp as max)
+  updateHPBar(bossState.playerHp, bossState.playerMaxHp);
 
   // Score / words completed
   updateScore(bossState.wordsCompleted);
@@ -223,10 +263,9 @@ function processBossKeystroke(key) {
 function bossWordComplete() {
   bossState.wordsCompleted++;
 
-  // Deal damage to boss
-  const baseDmg = 10;
-  const comboBonus = Math.floor(App.state.combo * 0.5);
-  const dmg = Math.min(baseDmg + comboBonus, bossState.maxHp);
+  // ── New damage formula: base + combo bonus (capped) ──
+  const comboBonus = Math.min(Math.floor(App.state.combo * 0.2), bossState.comboDamageCap);
+  const dmg = bossState.baseDamage + comboBonus;
   bossState.hp -= dmg;
 
   if (bossState.hp <= 0) {
@@ -236,10 +275,17 @@ function bossWordComplete() {
     return;
   }
 
-  // Bonus time for completing a word
-  bossState.timeLeft = Math.min(bossState.timeLeft + 3, bossState.timeLimit);
+  // ── Phase transition check ──
+  const hpRatio = bossState.hp / bossState.maxHp;
+  if (bossState.phase === 1 && hpRatio <= bossState.boss.phase2Threshold) {
+    triggerPhaseTwo();
+  }
 
-  showMessage(`✅ +${dmg} 伤害！连击 x${App.state.combo}`, '#7CFC00');
+  // Bonus time for completing a word
+  const timeBonus = bossState.boss.timeBonusPerWord || 3;
+  bossState.timeLeft = Math.min(bossState.timeLeft + timeBonus, bossState.timeLimit);
+
+  showMessage(`✅ -${dmg} HP！连击 x${App.state.combo}`, '#7CFC00');
 
   // Boss hit animation
   const bossIcon = document.getElementById('bossIcon');
@@ -250,6 +296,33 @@ function bossWordComplete() {
   }
 
   updateBossUI();
+  pickBossWord();
+}
+
+// ── Phase transition: Boss enters RAGE mode ──
+function triggerPhaseTwo() {
+  bossState.phase = 2;
+  bossState.usedWords.clear(); // Fresh word pool for phase 2
+
+  // Update phase indicator
+  const phaseEl = document.getElementById('bossPhase');
+  if (phaseEl) { phaseEl.textContent = '💢 阶段 2/2'; phaseEl.style.color = 'var(--red)'; }
+
+  // Screen flash + permanent rage visual
+  const screen = document.getElementById('bossBattle');
+  if (screen) {
+    screen.classList.add('boss-rage', 'boss-phase-2', 'boss-rage-active');
+    setTimeout(() => screen.classList.remove('boss-rage'), 800);
+    // Keep boss-phase-2 and boss-rage-active for the rest of the battle
+  }
+
+  // Big announcement
+  showMessage('💢 Boss 进入狂暴状态！词变长了！', '#FF4500');
+
+  // Play a dramatic sound
+  playHurtSound();
+
+  // Pick the first phase-2 word immediately
   pickBossWord();
 }
 
@@ -343,13 +416,15 @@ function showBossResultScreen(won, xpReward, newAchs) {
   }
 
   const timeUsed = bossState.timeLimit - bossState.timeLeft;
+  const phasesReached = bossState.phase;
   stats.innerHTML = `
     <div><span class="stat-label">Boss</span><span class="stat-value">${bossState.boss.name}</span></div>
     <div><span class="stat-label">完成单词</span><span class="stat-value">${bossState.wordsCompleted} 个</span></div>
+    <div><span class="stat-label">到达阶段</span><span class="stat-value">${phasesReached}/2</span></div>
     <div><span class="stat-label">用时</span><span class="stat-value">${formatTime(timeUsed)}</span></div>
     <div><span class="stat-label">最高连击</span><span class="stat-value">${App.state.maxCombo}</span></div>
     <div><span class="stat-label">奖励经验</span><span class="stat-value">${xpReward} XP</span></div>
-    <div style="color:var(--text-muted);font-size:8px;text-align:center;margin-top:8px;border:none;padding:0">Enter 重试 · Esc 返回菜单</div>
+    <div style="color:var(--text-muted);font-size:8px;text-align:center;margin-top:8px;border:none;padding:0">Enter 再战 · Esc 返回菜单</div>
   `;
 
   // Show new achievements
@@ -360,6 +435,9 @@ function showBossResultScreen(won, xpReward, newAchs) {
   // Button handlers
   const retryBtn = document.getElementById('btnBossRetry');
   const menuBtn = document.getElementById('btnBossMenu');
+
+  // Update retry button text
+  if (retryBtn) retryBtn.textContent = '⚔️ 再战一次';
 
   const retryAction = () => {
     cleanupBossResultKeys();

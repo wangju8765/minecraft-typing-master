@@ -3,8 +3,9 @@
 // All letters used in typing
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-// Keyboard layout (standard US QWERTY)
+// Keyboard layout (standard US QWERTY + number row)
 const KEYBOARD_ROWS = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='],
   ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'],
   ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/']
@@ -16,7 +17,11 @@ const KEYBOARD_ROWS = [
 //   IR=index-right, MR=middle-right, RR=ring-right, PR=pinky-right
 //   TH=thumb
 const FINGER_MAP = {
-  // Top row
+  // Number row
+  '1': 'PL', '2': 'RL', '3': 'ML', '4': 'IL', '5': 'IL',
+  '6': 'IR', '7': 'IR', '8': 'MR', '9': 'RR', '0': 'PR',
+  '-': 'PR', '=': 'PR',
+  // Top row (letters)
   'Q': 'PL', 'W': 'RL', 'E': 'ML', 'R': 'IL', 'T': 'IL',
   'Y': 'IR', 'U': 'IR', 'I': 'MR', 'O': 'RR', 'P': 'PR',
   // Home row
@@ -25,6 +30,10 @@ const FINGER_MAP = {
   // Bottom row
   'Z': 'PL', 'X': 'RL', 'C': 'ML', 'V': 'IL', 'B': 'IL',
   'N': 'IR', 'M': 'IR', ',': 'MR', '.': 'RR', '/': 'PR',
+  // Shift symbols (same fingers as their base keys)
+  '!': 'PL', '@': 'RL', '#': 'ML', '$': 'IL', '%': 'IL',
+  '^': 'IR', '&': 'IR', '*': 'MR', '(': 'RR', ')': 'PR',
+  '_': 'PR', '+': 'PR',
   // Thumb
   ' ': 'TH'
 };

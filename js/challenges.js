@@ -125,6 +125,92 @@ const CHALLENGE_POOL = [
     check: function(state, today) {
       return state._challengeBossAttempt ? 1 : 0;
     }
+  },
+
+  // ── New challenge types ──
+  {
+    id: 'combo_25',
+    icon: '💥',
+    title: '连击之王',
+    desc: '在任意模式达成 25 连击',
+    target: 1,
+    reward: 350,
+    rewardBlock: 'gold',
+    check: function(state, today) {
+      return state._challengeCombo25 ? 1 : 0;
+    }
+  },
+  {
+    id: 'zero_mistake',
+    icon: '🛡️',
+    title: '零失误',
+    desc: '完成任意一轮练习且零错误',
+    target: 1,
+    reward: 400,
+    rewardBlock: 'diamond',
+    check: function(state, today) {
+      return state._challengeZeroMistake ? 1 : 0;
+    }
+  },
+  {
+    id: 'practice_3',
+    icon: '🔄',
+    title: '勤奋矿工',
+    desc: '今日完成 3 次任意模式的练习',
+    target: 3,
+    reward: 200,
+    rewardBlock: 'iron',
+    check: function(state, today) {
+      return Math.min(state._challengePracticeCount || 0, 3);
+    }
+  },
+  {
+    id: 'modes_3',
+    icon: '🎮',
+    title: '全能选手',
+    desc: '今日体验 3 种不同的练习模式',
+    target: 3,
+    reward: 300,
+    rewardBlock: 'gold',
+    check: function(state, today) {
+      return Math.min((state._challengeModesUsed ? state._challengeModesUsed.size : 0), 3);
+    }
+  },
+  {
+    id: 'wpm_35',
+    icon: '🌈',
+    title: '闪电手指',
+    desc: '在任意模式达到 WPM 35',
+    target: 1,
+    reward: 400,
+    rewardBlock: 'diamond',
+    check: function(state, today) {
+      return state._challengeWPM35 ? 1 : 0;
+    }
+  },
+  {
+    id: 'lesson_3star',
+    icon: '🌟',
+    title: '完美课程',
+    desc: '完成任意一课并获得 ⭐⭐⭐ 满分评价',
+    target: 1,
+    reward: 350,
+    rewardBlock: 'gold',
+    check: function(state, today) {
+      return state._challengeLesson3Star ? 1 : 0;
+    }
+  },
+  {
+    id: 'collect_15',
+    icon: '🎒',
+    title: '物质丰富',
+    desc: '今日收集 15 个方块（任意品质）',
+    target: 15,
+    reward: 250,
+    rewardBlock: 'coal',
+    check: function(state, today) {
+      return Math.min(state._challengeBlocksCollected || 0, 15);
+    }
   }
 ];
 
@@ -221,6 +307,14 @@ function resetChallengeFlags(state) {
   state._challengeLessonStar = false;
   state._challengeFreeMine = 0;
   state._challengeBossAttempt = false;
+  // ── New flags ──
+  state._challengeCombo25 = false;
+  state._challengeZeroMistake = false;
+  state._challengePracticeCount = 0;
+  state._challengeModesUsed = new Set();
+  state._challengeWPM35 = false;
+  state._challengeLesson3Star = false;
+  state._challengeBlocksCollected = 0;
 }
 
 // Ensure challenge flags exist on state
@@ -228,7 +322,11 @@ function ensureChallengeFlags(state) {
   if (state._challengeWeakKeys && !(state._challengeWeakKeys instanceof Set)) {
     state._challengeWeakKeys = new Set(Object.values(state._challengeWeakKeys || {}));
   }
+  if (state._challengeModesUsed && !(state._challengeModesUsed instanceof Set)) {
+    state._challengeModesUsed = new Set(Object.values(state._challengeModesUsed || {}));
+  }
   if (!state._challengeWeakKeys) state._challengeWeakKeys = new Set();
+  if (!state._challengeModesUsed) state._challengeModesUsed = new Set();
   if (state._challengeWordsDone === undefined) state._challengeWordsDone = 0;
   if (state._challengeCombo15 === undefined) state._challengeCombo15 = false;
   if (state._challengeAccuracy95 === undefined) state._challengeAccuracy95 = false;
@@ -237,6 +335,13 @@ function ensureChallengeFlags(state) {
   if (state._challengeLessonStar === undefined) state._challengeLessonStar = false;
   if (state._challengeFreeMine === undefined) state._challengeFreeMine = 0;
   if (state._challengeBossAttempt === undefined) state._challengeBossAttempt = false;
+  // ── New flags ──
+  if (state._challengeCombo25 === undefined) state._challengeCombo25 = false;
+  if (state._challengeZeroMistake === undefined) state._challengeZeroMistake = false;
+  if (state._challengePracticeCount === undefined) state._challengePracticeCount = 0;
+  if (state._challengeWPM35 === undefined) state._challengeWPM35 = false;
+  if (state._challengeLesson3Star === undefined) state._challengeLesson3Star = false;
+  if (state._challengeBlocksCollected === undefined) state._challengeBlocksCollected = 0;
 }
 
 // ── Inline tracking hooks (called from game modes) ──
@@ -252,6 +357,7 @@ function challengeTrackKeystroke(isCorrect) {
 function challengeTrackCombo(combo) {
   ensureChallengeFlags(App.state);
   if (combo >= 15) App.state._challengeCombo15 = true;
+  if (combo >= 25) App.state._challengeCombo25 = true;
 }
 
 // Call at end of a practice round/session
@@ -263,9 +369,14 @@ function challengeTrackSessionEnd(hits, misses, wpm) {
     const acc = Math.round((hits / total) * 100);
     if (acc >= 95) App.state._challengeAccuracy95 = true;
   }
+  // Track zero mistake
+  if (total >= 1 && misses === 0) App.state._challengeZeroMistake = true;
   // Track WPM — use mode-specific WPM if provided, fall back to session
   const effectiveWPM = (typeof wpm === 'number' && wpm > 0) ? wpm : sessionWPM(App.state);
   if (effectiveWPM >= 20) App.state._challengeWPM20 = true;
+  if (effectiveWPM >= 35) App.state._challengeWPM35 = true;
+  // Track practice count
+  App.state._challengePracticeCount = (App.state._challengePracticeCount || 0) + 1;
 }
 
 // Call when a weak key is practiced (key is the letter)
@@ -299,6 +410,26 @@ function challengeTrackBossAttempt() {
 function challengeTrackLessonStar() {
   ensureChallengeFlags(App.state);
   App.state._challengeLessonStar = true;
+}
+
+// Call when a mode is entered (for mode diversity challenge)
+function challengeTrackModeUsed(modeId) {
+  ensureChallengeFlags(App.state);
+  if (App.state._challengeModesUsed) {
+    App.state._challengeModesUsed.add(modeId);
+  }
+}
+
+// Call when a lesson gets 3 stars
+function challengeTrackLesson3Star() {
+  ensureChallengeFlags(App.state);
+  App.state._challengeLesson3Star = true;
+}
+
+// Call when a block is collected in free play
+function challengeTrackBlockCollected() {
+  ensureChallengeFlags(App.state);
+  App.state._challengeBlocksCollected = (App.state._challengeBlocksCollected || 0) + 1;
 }
 
 // Call when a round is completed perfectly

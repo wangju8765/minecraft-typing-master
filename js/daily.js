@@ -133,6 +133,7 @@ function startDailyPractice() {
 
   App.mode = 'daily';
   App.paused = false;
+  if (typeof challengeTrackModeUsed === 'function') challengeTrackModeUsed('daily');
 
   // Check if already completed today
   const today = new Date().toISOString().split('T')[0];
