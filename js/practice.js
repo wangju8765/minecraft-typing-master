@@ -51,8 +51,8 @@ function startLesson(lessonId) {
   // Show new keys if intro phase
   showLessonIntro(lesson);
 
-  // Render keyboard with finger zones
-  renderKeyboard('keyboard');
+  // Render keyboard with finger zones (show number row only when lesson uses number keys)
+  renderKeyboard('keyboard', needsNumberRow(lesson.practiceKeys));
   renderHands('handsDisplay', null);
 
   // Create grid

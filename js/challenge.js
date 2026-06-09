@@ -73,8 +73,8 @@ function startBossTrial(bossId) {
   const phaseEl = document.getElementById('bossPhase');
   if (phaseEl) { phaseEl.textContent = '阶段 1/2'; phaseEl.style.color = 'var(--green)'; }
 
-  // Render keyboard
-  renderKeyboard('bossKeyboard');
+  // Render keyboard (show number row only for bosses that use digits/symbols)
+  renderKeyboard('bossKeyboard', needsNumberRow(boss.allowedKeys));
   renderHands('bossHandsDisplay', null);
 
   // Pick first word

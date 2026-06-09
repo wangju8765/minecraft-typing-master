@@ -170,8 +170,8 @@ function startDailyPractice() {
   // Show today's focus keys
   renderDailyFocusKeys(targetKeys);
 
-  // Render keyboard
-  renderKeyboard('dailyKeyboard');
+  // Render keyboard (daily practice uses letters only, no number row needed)
+  renderKeyboard('dailyKeyboard', false);
   renderHands('dailyHandsDisplay', null);
 
   // Update streak

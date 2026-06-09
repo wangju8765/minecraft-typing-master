@@ -516,8 +516,8 @@ function startWordSpelling(difficulty, focusedWeakKeys) {
   document.getElementById('wordAccuracy').textContent = '100%';
   document.getElementById('wordCombo').textContent = '0';
 
-  // Render keyboard
-  renderKeyboard('wordKeyboard');
+  // Render keyboard (word spelling uses letters only, no number row needed)
+  renderKeyboard('wordKeyboard', false);
   renderHands('wordHandsDisplay', null);
 
   // Pick first word

@@ -1,17 +1,30 @@
 /* === Virtual Keyboard with Finger Zone Visualization === */
 
 // Render the virtual keyboard
-function renderKeyboard(containerId) {
+// showNumberRow: whether to include the number/symbol row (row 0). Default false.
+function renderKeyboard(containerId, showNumberRow) {
+  showNumberRow = showNumberRow === true; // default false
   const container = document.getElementById(containerId);
   if (!container) return;
   container.innerHTML = '';
 
-  KEYBOARD_ROWS.forEach((row, rowIdx) => {
+  // Determine which rows to render
+  const rows = showNumberRow ? KEYBOARD_ROWS : KEYBOARD_ROWS.slice(1);
+
+  rows.forEach((row, rowIdx) => {
     const rowDiv = document.createElement('div');
     rowDiv.className = 'key-row';
 
-    if (rowIdx === 2) rowDiv.style.paddingLeft = '22px';
-    if (rowIdx === 3) rowDiv.style.paddingLeft = '50px';
+    // Offset logic depends on whether number row is present
+    if (!showNumberRow) {
+      // Classic 3-row layout
+      if (rowIdx === 1) rowDiv.style.paddingLeft = '22px';  // home row
+      if (rowIdx === 2) rowDiv.style.paddingLeft = '50px';  // bottom row
+    } else {
+      // 4-row layout (with number row)
+      if (rowIdx === 2) rowDiv.style.paddingLeft = '22px';  // home row
+      if (rowIdx === 3) rowDiv.style.paddingLeft = '50px';  // bottom row
+    }
 
     row.forEach(key => {
       const keyEl = document.createElement('div');
@@ -44,7 +57,13 @@ function renderKeyboard(containerId) {
   spaceKey.style.width = '240px';
   spaceRow.appendChild(spaceKey);
   container.appendChild(spaceRow);
+}
 
+// Check if a set of keys includes any number/symbol requiring the number row
+function needsNumberRow(keys) {
+  if (!keys || !keys.length) return false;
+  const numberRowKeys = new Set(['1','2','3','4','5','6','7','8','9','0','-','=','!','@','#','$','%','^','&','*','(',')']);
+  return keys.some(k => numberRowKeys.has(k));
 }
 
 // Highlight a key as the current target
