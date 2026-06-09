@@ -488,6 +488,13 @@
   text-decoration: underline;
 }
 
+/* Daily practice target — same styling as boss words */
+#dailyTarget .typed-char { color: var(--green); }
+#dailyTarget .next-char {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
 /* === Inventory === */
 .inventory {
   display: flex;
@@ -667,3 +674,47 @@
   font-size: var(--font-xs);
 }
 .profile-btn:hover { border-color: var(--gold); }
+
+/* === Progress Dashboard === */
+.dashboard {
+  width: 100%;
+  max-width: 800px;
+  background: linear-gradient(180deg, var(--brown-dark), #1a0f0a);
+  border: 4px solid var(--brown-mid);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: var(--gap-sm);
+}
+.dashboard-header {
+  color: var(--gold);
+  font-size: var(--font-sm);
+  text-align: center;
+  margin-bottom: var(--gap-sm);
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* Heatmap in dashboard */
+#progressHeatmap .key-row {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+}
+#progressHeatmap .heatmap-key {
+  width: 28px;
+  height: 28px;
+  font-size: 9px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0,0,0,0.3);
+  color: white;
+}
+
+/* Mastery star indicator on keys */
+.key-mastery-0 { opacity: 0.5; filter: grayscale(0.8); }
+.key-mastery-1 { opacity: 0.6; }
+.key-mastery-2 { opacity: 0.75; }
+.key-mastery-3 { opacity: 0.9; }
+.key-mastery-4 { box-shadow: 0 0 6px rgba(255,215,0,0.3); }
+.key-mastery-5 { box-shadow: 0 0 10px rgba(255,215,0,0.5); animation: key-target-pulse 2s ease-in-out infinite; }

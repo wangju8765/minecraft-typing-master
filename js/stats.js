@@ -69,8 +69,14 @@ function renderHeatmapKeyboard(state, containerId) {
       const hd = heatmap[key];
       if (hd) {
         keyEl.classList.add(hd.level);
+        // Add mastery level class
+        if (typeof getKeyMastery === 'function') {
+          const m = getKeyMastery(state, key);
+          keyEl.classList.add('key-mastery-' + m);
+        }
         if (hd.accuracy !== null) {
-          keyEl.title = `${key}: ${hd.accuracy}% 准确率, ${hd.hits} 次练习`;
+          const mStars = typeof getKeyMastery === 'function' ? ' ⭐' + getKeyMastery(state, key) : '';
+          keyEl.title = `${key}: ${hd.accuracy}% 准确率, ${hd.hits} 次练习${mStars}`;
         } else {
           keyEl.title = `${key}: 尚未练习`;
         }

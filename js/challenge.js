@@ -8,6 +8,7 @@ let bossState = {
   currentWord: '',
   typedSoFar: '',
   wordsCompleted: 0,
+  totalKeystrokes: 0,   // Track total keystrokes for WPM
   timeLeft: 0,
   timeLimit: 0,
   timerInterval: null,
@@ -33,6 +34,7 @@ function startBossTrial(bossId) {
     currentWord: '',
     typedSoFar: '',
     wordsCompleted: 0,
+    totalKeystrokes: 0,
     timeLeft: boss.timeLimit,
     timeLimit: boss.timeLimit,
     timerInterval: null,
@@ -40,10 +42,8 @@ function startBossTrial(bossId) {
     bossDefeated: false
   };
 
-  // Start session
-  if (!App.state.sessionStartTime) {
-    startSession(App.state);
-  }
+  // Start session (reset per mode for accurate WPM)
+  startSession(App.state);
 
   showScreen('bossBattle');
   document.getElementById('bossName').textContent = boss.name;
@@ -66,6 +66,8 @@ function startBossTrial(bossId) {
 
   // Intro animation sound
   playBossIntro();
+  // Daily challenge: boss attempt
+  if (typeof challengeTrackBossAttempt === 'function') challengeTrackBossAttempt();
   showMessage(`⚔️ ${boss.name} 出现了！输入单词击败它！`, '#FF6B6B');
 
   createBgBlocks();
@@ -183,6 +185,7 @@ function processBossKeystroke(key) {
   if (isCorrect) {
     // CORRECT
     bossState.typedSoFar += key;
+    bossState.totalKeystrokes++;
     flashKeyCorrect(key);
     pressKey(key);
     playHitSound();
@@ -194,6 +197,7 @@ function processBossKeystroke(key) {
     }
   } else {
     // WRONG
+    bossState.totalKeystrokes++;
     flashKeyWrong(key);
     pressKey(key);
     playWrongSound();
@@ -284,6 +288,11 @@ function bossVictory() {
   playLevelUpSound();
 
   // Show victory screen
+  if (typeof challengeTrackSessionEnd === 'function') {
+    const timeUsedSec = bossState.timeLimit - bossState.timeLeft;
+    const bossWPM = timeUsedSec > 0 ? Math.round((bossState.totalKeystrokes / 5) / (timeUsedSec / 60)) : 0;
+    challengeTrackSessionEnd(bossState.totalKeystrokes, 0, bossWPM);
+  }
   showBossResultScreen(true, xpReward, newAchs);
 }
 
@@ -303,6 +312,11 @@ function bossDefeat() {
   // Sound
   playHurtSound();
 
+  if (typeof challengeTrackSessionEnd === 'function') {
+    const timeUsedSec = bossState.timeLimit - bossState.timeLeft;
+    const bossWPM = timeUsedSec > 0 ? Math.round((bossState.totalKeystrokes / 5) / (timeUsedSec / 60)) : 0;
+    challengeTrackSessionEnd(bossState.totalKeystrokes, bossState.boss.damageOnMiss > 0 ? 1 : 0, bossWPM);
+  }
   showBossResultScreen(false, xpReward, []);
 }
 
@@ -335,6 +349,7 @@ function showBossResultScreen(won, xpReward, newAchs) {
     <div><span class="stat-label">用时</span><span class="stat-value">${formatTime(timeUsed)}</span></div>
     <div><span class="stat-label">最高连击</span><span class="stat-value">${App.state.maxCombo}</span></div>
     <div><span class="stat-label">奖励经验</span><span class="stat-value">${xpReward} XP</span></div>
+    <div style="color:var(--text-muted);font-size:8px;text-align:center;margin-top:8px;border:none;padding:0">Enter 重试 · Esc 返回菜单</div>
   `;
 
   // Show new achievements
@@ -346,16 +361,33 @@ function showBossResultScreen(won, xpReward, newAchs) {
   const retryBtn = document.getElementById('btnBossRetry');
   const menuBtn = document.getElementById('btnBossMenu');
 
-  if (retryBtn) {
-    retryBtn.onclick = () => {
-      overlay.classList.add('hidden');
-      startBossTrial(bossState.boss.id);
-    };
+  const retryAction = () => {
+    cleanupBossResultKeys();
+    overlay.classList.add('hidden');
+    startBossTrial(bossState.boss.id);
+  };
+  const menuAction = () => {
+    cleanupBossResultKeys();
+    overlay.classList.add('hidden');
+    showMenu();
+  };
+
+  if (retryBtn) retryBtn.onclick = retryAction;
+  if (menuBtn) menuBtn.onclick = menuAction;
+
+  // Keyboard shortcuts: Enter=retry, Esc=menu
+  function handleBossResultKey(e) {
+    if (e.key === 'Enter') { e.preventDefault(); retryAction(); }
+    else if (e.key === 'Escape') { e.preventDefault(); menuAction(); }
   }
-  if (menuBtn) {
-    menuBtn.onclick = () => {
-      overlay.classList.add('hidden');
-      showMenu();
-    };
+  document.addEventListener('keydown', handleBossResultKey);
+  bossState._resultKeyHandler = handleBossResultKey;
+}
+
+// Clean up keyboard listener when result screen is dismissed
+function cleanupBossResultKeys() {
+  if (bossState._resultKeyHandler) {
+    document.removeEventListener('keydown', bossState._resultKeyHandler);
+    bossState._resultKeyHandler = null;
   }
 }

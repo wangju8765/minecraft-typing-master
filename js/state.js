@@ -45,12 +45,28 @@ function createDefaultState() {
     settings: {
       bgmEnabled: false,
       sfxEnabled: true,
+      errorBeepMode: 'buzz',  // 'buzz' | 'beep' | 'off'
       difficulty: 'normal'
     },
 
     // Session tracking
     lastPlayDate: null,
     streakDays: 0,
+    dailyStreak: 0,
+    // Daily challenges
+    dailyChallenges: null,  // { date, list: [{id, progress, target, done}], allDone, rewardsClaimed }
+    // Transient challenge tracking (reset per session)
+    _challengeCombo15: false,
+    _challengeAccuracy95: false,
+    _challengeWeakKeys: [],
+    _challengeWordsDone: 0,
+    _challengeWPM20: false,
+    _challengePerfectRound: false,
+    _challengeLessonStar: false,
+    _challengeFreeMine: 0,
+    _challengeBossAttempt: false,
+
+    dailyPractice: null,  // { date, completed, weakKeys, hits, misses, accuracy }
     totalPlayTimeMin: 0
   };
 }
@@ -66,7 +82,10 @@ function loadState() {
       return migrateState(saved);
     }
     // Merge with defaults to handle new fields
-    return { ...createDefaultState(), ...saved };
+    const state = { ...createDefaultState(), ...saved };
+    // Ensure challenge tracking flags are properly typed
+    if (typeof ensureChallengeFlags === 'function') ensureChallengeFlags(state);
+    return state;
   } catch (e) {
     console.warn('Failed to load save data:', e);
     return createDefaultState();
@@ -76,7 +95,12 @@ function loadState() {
 // Save state to localStorage
 function saveState(state) {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    // Convert Sets to arrays for JSON serialization
+    const saveData = { ...state };
+    if (saveData._challengeWeakKeys instanceof Set) {
+      saveData._challengeWeakKeys = [...saveData._challengeWeakKeys];
+    }
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
   } catch (e) {
     console.warn('Failed to save state:', e);
   }
@@ -98,16 +122,17 @@ function resetAllProgress() {
 
 /* === State Helpers === */
 
-// Calculate level from XP
+// Calculate level from key mastery (replaces XP-based calculation)
 function calcLevel(xp) {
-  return Math.floor(xp / xpForLevel(1)) + 1;
+  return calcMasteryLevel(App.state);
 }
 
 // Add XP and check for level up
 function addXP(state, amount) {
   const oldLevel = state.level;
   state.xp += amount;
-  state.level = calcLevel(state.xp);
+  // Level is now based on key mastery, not XP
+  state.level = calcMasteryLevel(state);
   return state.level > oldLevel;  // true if leveled up
 }
 
@@ -279,10 +304,83 @@ function recordDailySession(state) {
   state.dailyHistory[today].timeSec += Math.round(minutes * 60);
 }
 
+
+/* === Key Mastery System === */
+
+// Calculate mastery level for a single key (0-5 stars)
+function getKeyMastery(state, key) {
+  const ks = state.perKeyStats[key];
+  if (!ks || ks.hits < 10) return 0;
+  const acc = Math.round((ks.hits / (ks.hits + ks.misses)) * 100);
+  const avgTime = ks.hits > 0 ? Math.round(ks.totalTime / ks.hits) : Infinity;
+
+  if (acc >= 98 && avgTime < 400) return 5;
+  if (acc >= 95 && avgTime < 600) return 4;
+  if (acc >= 90 && avgTime < 1000) return 3;
+  if (acc >= 80) return 2;
+  return 1;
+}
+
+// Get mastery distribution across all keys
+function getMasterySummary(state) {
+  const distribution = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  let totalStars = 0;
+  const details = {};
+
+  for (const key of LETTERS) {
+    const m = getKeyMastery(state, key);
+    distribution[m]++;
+    totalStars += m;
+    details[key] = m;
+  }
+
+  return {
+    distribution,
+    totalStars,
+    maxStars: LETTERS.length * 5,
+    average: Math.round((totalStars / (LETTERS.length * 5)) * 100),
+    details
+  };
+}
+
+// Rank titles based on mastered keys (star thresholds)
+const RANK_TITLES = [
+  { minStars: 0,   title: '新手矿工', icon: '⛏️' },
+  { minStars: 8,   title: '学徒矿工', icon: '🪨' },
+  { minStars: 16,  title: '熟练矿工', icon: '⚒️' },
+  { minStars: 26,  title: '高级矿工', icon: '💎' },
+  { minStars: 39,  title: '键盘大师', icon: '👑' },
+  { minStars: 52,  title: '传奇矿工', icon: '🏆' },
+  { minStars: 65,  title: '键盘之神', icon: '🌟' }
+];
+
+// Calculate rank from mastery
+function calcRank(state) {
+  const summary = getMasterySummary(state);
+  let rank = RANK_TITLES[0];
+  for (const r of RANK_TITLES) {
+    if (summary.totalStars >= r.minStars) rank = r;
+  }
+  return { ...rank, totalStars: summary.totalStars, maxStars: summary.maxStars };
+}
+
+// Legacy: keep XP counting but level now derived from mastery
+function calcMasteryLevel(state) {
+  const summary = getMasterySummary(state);
+  // Level 1-15 based on total stars: each level needs ~4.3 stars
+  return Math.min(15, Math.floor(summary.totalStars / 4.3) + 1);
+}
+
+
 // Start a new session
 function startSession(state) {
   state.sessionHits = 0;
   state.sessionMisses = 0;
   state.sessionStartTime = Date.now();
   updateStreak(state);
+  // Start each session optimistic for perfect round challenge
+  if (typeof ensureChallengeFlags === 'function') {
+    ensureChallengeFlags(state);
+    state._challengePerfectRound = true;
+  }
 }

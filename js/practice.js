@@ -9,6 +9,7 @@ let practiceState = {
   blockElements: [],      // Track block DOM elements for the current grid
   roundHits: 0,
   roundMisses: 0,
+  startTime: 0,           // Mode start timestamp for WPM calculation
   lastKeyTime: 0,
   completed: false
 };
@@ -33,14 +34,13 @@ function startLesson(lessonId) {
     blockElements: [],
     roundHits: 0,
     roundMisses: 0,
+    startTime: Date.now(),
     lastKeyTime: Date.now(),
     completed: false
   };
 
-  // Start session tracking
-  if (!App.state.sessionStartTime) {
-    startSession(App.state);
-  }
+  // Start session tracking (reset per mode for accurate WPM)
+  startSession(App.state);
 
   showScreen('practice');
   document.getElementById('lessonTitle').textContent = `第 ${lesson.id} 课`;
@@ -231,6 +231,8 @@ function minePracticeBlock(letter) {
 
   // Add to inventory
   addToInventory(App.state, bt);
+  // Daily challenge: free mine (free play mode id === 0)
+  if (practiceState.lesson && practiceState.lesson.id === 0 && typeof challengeTrackFreeMine === 'function') challengeTrackFreeMine();
 
   // Effects
   if (leveledUp) {
@@ -344,6 +346,13 @@ function completeLesson() {
 
   // Check for perfect lesson
   App.state._justPerfectLesson = accuracy === 100;
+  // Daily challenge: lesson star
+  if (stars >= 2 && typeof challengeTrackLessonStar === 'function') challengeTrackLessonStar();
+  if (accuracy === 100 && typeof challengeTrackPerfectRound === 'function') challengeTrackPerfectRound();
+  // Calculate mode-specific WPM (not global session WPM)
+  const elapsedMin = practiceState.startTime ? (Date.now() - practiceState.startTime) / 60000 : 0;
+  const modeWPM = elapsedMin >= 0.1 ? Math.round((practiceState.roundHits / 5) / elapsedMin) : 0;
+  if (typeof challengeTrackSessionEnd === 'function') challengeTrackSessionEnd(practiceState.roundHits, practiceState.roundMisses, modeWPM);
 
   // Check achievements
   const newAchs = checkAchievements(App.state);

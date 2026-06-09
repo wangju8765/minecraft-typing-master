@@ -62,7 +62,7 @@ function handleGlobalKeydown(e) {
 
   // ESC — pause/unpause or go back
   if (e.key === 'Escape') {
-    if (App.mode === 'practice') {
+    if (App.mode === 'practice' || App.mode === 'daily' || App.mode === 'word') {
       togglePause();
     } else if (App.mode === 'bossBattle') {
       togglePause();
@@ -80,6 +80,10 @@ function handleGlobalKeydown(e) {
       processKeystroke(key);
     } else if (App.mode === 'bossBattle' && !App.paused) {
       processBossKeystroke(key);
+    } else if (App.mode === 'daily' && !App.paused) {
+      processDailyKeystroke(key);
+    } else if (App.mode === 'word' && !App.paused) {
+      processWordKeystroke(key);
     }
   }
 
@@ -90,6 +94,10 @@ function handleGlobalKeydown(e) {
       processKeystroke(';');
     } else if (App.mode === 'bossBattle' && !App.paused) {
       processBossKeystroke(';');
+    } else if (App.mode === 'daily' && !App.paused) {
+      processDailyKeystroke(';');
+    } else if (App.mode === 'word' && !App.paused) {
+      processWordKeystroke(';');
     }
   }
 
@@ -100,6 +108,10 @@ function handleGlobalKeydown(e) {
       processKeystroke(',');
     } else if (App.mode === 'bossBattle' && !App.paused) {
       processBossKeystroke(',');
+    } else if (App.mode === 'daily' && !App.paused) {
+      processDailyKeystroke(',');
+    } else if (App.mode === 'word' && !App.paused) {
+      processWordKeystroke(',');
     }
   }
 
@@ -110,6 +122,10 @@ function handleGlobalKeydown(e) {
       processKeystroke('.');
     } else if (App.mode === 'bossBattle' && !App.paused) {
       processBossKeystroke('.');
+    } else if (App.mode === 'daily' && !App.paused) {
+      processDailyKeystroke('.');
+    } else if (App.mode === 'word' && !App.paused) {
+      processWordKeystroke('.');
     }
   }
 
@@ -120,6 +136,10 @@ function handleGlobalKeydown(e) {
       processKeystroke('/');
     } else if (App.mode === 'bossBattle' && !App.paused) {
       processBossKeystroke('/');
+    } else if (App.mode === 'daily' && !App.paused) {
+      processDailyKeystroke('/');
+    } else if (App.mode === 'word' && !App.paused) {
+      processWordKeystroke('/');
     }
   }
 }
@@ -146,14 +166,66 @@ function showLessonSelect() {
 
 // Hide all overlays
 function hideAllOverlays() {
-  ['gameOver', 'lessonComplete', 'bossResult', 'pauseOverlay'].forEach(id => {
+  ['gameOver', 'lessonComplete', 'bossResult', 'pauseOverlay', 'dailyComplete', 'wordComplete', 'wordDiffSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
 }
 
-// Render lesson selection screen
+
+// Render progress dashboard (mastery heatmap + rank)
+function renderProgressDashboard() {
+  const container = document.getElementById('progressDashboard');
+  if (!container) return;
+
+  const rank = calcRank(App.state);
+  const summary = getMasterySummary(App.state);
+
+  let html = '<div class="dashboard">';
+  html += '<div class="dashboard-header">📊 学习进度</div>';
+
+  // Rank
+  html += `<div style="text-align:center;margin:8px 0">
+    <span style="font-size:36px">${rank.icon}</span>
+    <div style="color:var(--gold);font-size:var(--font-sm)">${rank.title}</div>
+    <div style="color:var(--text-muted);font-size:8px;margin-top:4px">
+      键位掌握: ${rank.totalStars}/${rank.maxStars} ⭐ · XP: ${App.state.xp}
+    </div>
+  </div>`;
+
+  // Mastery bar
+  const pct = summary.average;
+  html += `<div class="lesson-progress-bar" style="margin:8px auto">
+    <div class="lesson-progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--gold),var(--green))"></div>
+  </div>`;
+  html += `<div style="text-align:center;font-size:8px;color:var(--text-muted);margin-bottom:10px">总体掌握度 ${pct}%</div>`;
+
+  // Heatmap keyboard
+  html += '<div id="progressHeatmap" style="margin-bottom:12px"></div>';
+
+  // Problem keys
+  const problems = getProblemKeys(App.state, 80);
+  if (problems.length > 0) {
+    html += '<div style="text-align:center;margin-bottom:8px">';
+    html += '<span style="color:var(--red);font-size:9px">⚠️ 需要加强: </span>';
+    html += problems.slice(0, 6).map(p =>
+      `<span style="color:var(--red);font-size:10px;margin:0 3px">${p.key}(${p.accuracy}%)</span>`
+    ).join('');
+    html += '</div>';
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+
+  // Render heatmap keyboard
+  setTimeout(() => renderHeatmapKeyboard(App.state, 'progressHeatmap'), 50);
+}
+
+// Render lesson selection screen (with progress dashboard)
 function renderLessonSelect() {
+  // ── Progress Dashboard ──
+  renderProgressDashboard();
+
   const grid = document.getElementById('lessonGrid');
   if (!grid) return;
   grid.innerHTML = '';
@@ -275,6 +347,14 @@ function handleToggleBGM() {
   } else {
     showMessage('🔇 音乐关闭', '#888');
   }
+}
+
+// Toggle error beep mode
+function handleToggleErrorBeep() {
+  const newMode = cycleErrorBeepMode();
+  const labels = { buzz: '🔊 错误音:嗡声', beep: '🔔 错误音:提示', off: '🔕 错误音:关闭' };
+  saveState(App.state);
+  showMessage(labels[newMode] || newMode, newMode === 'off' ? '#888' : '#7CFC00');
 }
 
 // Toggle SFX

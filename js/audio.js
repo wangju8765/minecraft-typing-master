@@ -52,9 +52,26 @@ function playHitSound() {
   playTone(440, 0.08, 'square', 0.25);
 }
 
-// Wrong keystroke
+// Wrong keystroke — mode-aware
 function playWrongSound() {
-  playTone(150, 0.15, 'sawtooth', 0.2);
+  const mode = App.state && App.state.settings ? App.state.settings.errorBeepMode : 'buzz';
+  if (mode === 'off') return;
+  if (mode === 'beep') {
+    playTone(800, 0.08, 'square', 0.15);
+  } else {
+    // 'buzz' — default
+    playTone(150, 0.15, 'sawtooth', 0.2);
+  }
+}
+
+// Cycle through error beep modes: buzz → beep → off → buzz
+function cycleErrorBeepMode() {
+  const modes = ['buzz', 'beep', 'off'];
+  const current = App.state.settings.errorBeepMode || 'buzz';
+  const idx = modes.indexOf(current);
+  const next = modes[(idx + 1) % modes.length];
+  App.state.settings.errorBeepMode = next;
+  return next;
 }
 
 // Damage taken

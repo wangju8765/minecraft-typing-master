@@ -17,7 +17,7 @@ const CURRICULUM = [
     // Practice: only use keys learned so far
     practiceKeys: ['A', 'S', 'D', 'F'],
     // Simple letter combinations for variety
-    practicePatterns: ['A', 'S', 'D', 'F', 'AS', 'SD', 'DF', 'FA', 'AD', 'SF', 'DA', 'FS'],
+    practicePatterns: ["A", "S", "D", "F", "AS", "SD", "DF", "FA", "AD", "SF", "DA", "FS", "ADS", "SAD", "DAD", "FAD", "ADD", "SAS", "ASS", "FAS", "SA", "DS", "AF", "FD", "FADS", "SASS", "AFAR", "FALL"],
     roundsRequired: 20,
     accuracyTarget: 85
   },
@@ -30,7 +30,7 @@ const CURRICULUM = [
     fingerZones: ['IR', 'MR', 'RR', 'PR'],
     icon: '🫱',
     practiceKeys: ['J', 'K', 'L', ';'],
-    practicePatterns: ['J', 'K', 'L', ';', 'JK', 'KL', 'L;', ';J', 'JL', 'K;', 'LJ', ';K'],
+    practicePatterns: ["J", "K", "L", ";", "JK", "KL", "L;", ";J", "JL", "K;", "LJ", ";K", "JKL", "KL;", "L;J", ";JK", "KJL", "LJK", "J;L", "K;J", "LJ", "JL", "KJ", "LK"],
     roundsRequired: 20,
     accuracyTarget: 85
   },
@@ -43,11 +43,7 @@ const CURRICULUM = [
     fingerZones: ['IL', 'IR'],
     icon: '🤝',
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'],
-    practicePatterns: [
-      'G', 'H', 'AG', 'SH', 'DG', 'FH', 'GJ', 'HK',
-      'AS', 'DF', 'GH', 'JK', 'L;', 'FGH', 'JKL',
-      'HAD', 'GLAD', 'HAG', 'FASH'
-    ],
+    practicePatterns: ["G", "H", "AG", "SH", "DG", "FH", "GJ", "HK", "GL", "HA", "GH", "HG", "GA", "GS", "HS", "GD", "HD", "HAG", "HAD", "HAS", "LAG", "SAG", "JAG", "HAL", "GAL", "GLAD", "HALF", "FLAG", "GLASS", "FLASH", "DASH", "LASH", "SAD", "FAD", "JAG", "LASS", "GALA", "HALL", "GASH", "SHAG"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -60,12 +56,7 @@ const CURRICULUM = [
     fingerZones: ['PL', 'RL', 'ML', 'IL', 'IR', 'MR', 'RR', 'PR'],
     icon: '⭐',
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'],
-    practicePatterns: [
-      'AS', 'DF', 'GH', 'JK', 'L;',
-      'SAD', 'FAG', 'HAD', 'GLAD', 'FLAG',
-      'JAG', 'HALF', 'FLASH', 'GLASS',
-      'DASH', 'HAS', 'HAD', 'LAG', 'SALAD'
-    ],
+    practicePatterns: ["AS", "DF", "GH", "JK", "L;", "SAD", "FAG", "HAD", "GLAD", "FLAG", "JAG", "HALF", "FLASH", "GLASS", "DASH", "HAS", "HAD", "LAG", "SALAD", "GALA", "HALL", "FALL", "LASH", "SAG", "SHAG", "LASS", "JAGS", "LADS", "FADS", "SASH"],
     roundsRequired: 30,
     accuracyTarget: 90,
     unlocksBoss: 1
@@ -81,12 +72,7 @@ const CURRICULUM = [
     fingerZones: ['PL', 'RL', 'ML', 'IL'],
     icon: '⬆️',
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', 'Q', 'W', 'E', 'R'],
-    practicePatterns: [
-      'Q', 'W', 'E', 'R', 'QA', 'WS', 'ED', 'RF',
-      'QW', 'WE', 'ER', 'REW', 'WER',
-      'WARE', 'WEAR', 'READ', 'DEAR',
-      'WAS', 'HERE', 'WHERE', 'THERE'
-    ],
+    practicePatterns: ["Q", "W", "E", "R", "QA", "WS", "ED", "RF", "QW", "WE", "ER", "REW", "WER", "WAS", "SAW", "RAW", "WAR", "RED", "DEW", "WARE", "WEAR", "READ", "DEAR", "DARE", "RARE", "WERE", "HERE", "WHERE", "THERE", "SHARE", "GLARE", "JAW", "LAW", "FEW", "SEW"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -99,12 +85,7 @@ const CURRICULUM = [
     fingerZones: ['IR', 'MR', 'RR', 'PR'],
     icon: '⬆️',
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', 'Q', 'W', 'E', 'R', 'U', 'I', 'O', 'P'],
-    practicePatterns: [
-      'U', 'I', 'O', 'P', 'JU', 'KI', 'LO', ';P',
-      'UI', 'IO', 'OP', 'OUI', 'PIO',
-      'POUR', 'PURE', 'PILE', 'HOPE',
-      'LOOP', 'POOL', 'PUP', 'OIL'
-    ],
+    practicePatterns: ["U", "I", "O", "P", "JU", "KI", "LO", ";P", "UI", "IO", "OP", "OUI", "PIO", "UP", "US", "PUP", "POP", "LOP", "HOP", "TOP", "POUR", "PURE", "PILE", "HOPE", "POLE", "SOUP", "LOOP", "POOL", "PULL", "FULL", "PILL", "SOUL", "FOUL", "OIL", "SOIL", "FOIL", "JOIN", "COIN", "LION", "PION"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -118,12 +99,7 @@ const CURRICULUM = [
     icon: '🎯',
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';',
                    'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-    practicePatterns: [
-      'T', 'Y', 'FT', 'JY', 'RT', 'UY',
-      'TYPE', 'TREE', 'THERE', 'YOUR',
-      'TALL', 'YELL', 'STORY', 'PARTY',
-      'QUIET', 'PRETTY', 'LETTER', 'HAPPY'
-    ],
+    practicePatterns: ["T", "Y", "FT", "JY", "RT", "UY", "YT", "TY", "AT", "IT", "TO", "SO", "GO", "NO", "DO", "WE", "THE", "AND", "FOR", "YOU", "ARE", "HAS", "WAS", "TYPE", "TREE", "THERE", "YOUR", "YELL", "YET", "TALL", "STORY", "PARTY", "HAPPY", "PRETTY", "QUIET", "LETTER", "POWER", "TOWER", "FLOWER", "TRY", "FLY", "DRY", "STAY", "PLAY", "THEY", "ONLY"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -137,13 +113,7 @@ const CURRICULUM = [
     icon: '🌟',
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';',
                    'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-    practicePatterns: [
-      'THE', 'THAT', 'THIS', 'WITH', 'YOUR',
-      'THEY', 'WILL', 'HAVE', 'FROM', 'LIKE',
-      'QUIET', 'WORLD', 'THERE', 'WHERE', 'WOULD',
-      'LITTLE', 'PEOPLE', 'LETTER', 'PLEASE', 'FLOWER',
-      'POWER', 'HORSE', 'THREE', 'WRITE', 'STORY'
-    ],
+    practicePatterns: ["THE", "THAT", "THIS", "WITH", "YOUR", "THEY", "WILL", "HAVE", "FROM", "LIKE", "QUIET", "WORLD", "THERE", "WHERE", "WOULD", "LITTLE", "PEOPLE", "LETTER", "PLEASE", "FLOWER", "POWER", "HORSE", "THREE", "WRITE", "STORY", "TYPE", "TREE", "PARTY", "HAPPY", "PRETTY", "TOWER", "HOUSE", "MOUSE", "SOUTH", "NORTH", "LIGHT", "RIGHT"],
     roundsRequired: 30,
     accuracyTarget: 90,
     unlocksBoss: 2
@@ -161,12 +131,7 @@ const CURRICULUM = [
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';',
                    'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P',
                    'Z', 'X', 'C', 'V'],
-    practicePatterns: [
-      'Z', 'X', 'C', 'V', 'ZA', 'XS', 'CD', 'VF',
-      'ZX', 'XC', 'CV', 'CZ', 'VCX',
-      'CRAZY', 'VOICE', 'EXACT', 'CIVIL',
-      'ZERO', 'ZONE', 'CAVE', 'VICE'
-    ],
+    practicePatterns: ["Z", "X", "C", "V", "ZA", "XS", "CD", "VF", "ZX", "XC", "CV", "CZ", "VCX", "VC", "COW", "VOW", "ZOO", "FOX", "BOX", "COLD", "VOID", "CRAZY", "VOICE", "EXACT", "CIVIL", "CIVIC", "ZERO", "ZONE", "CAVE", "VICE", "LAZY", "CALL", "COOL", "COAL", "LOVE", "MOVE", "LIVE", "GIVE"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -181,12 +146,7 @@ const CURRICULUM = [
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';',
                    'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P',
                    'Z', 'X', 'C', 'V', 'M', ',', '.', '/'],
-    practicePatterns: [
-      'M', ',', '.', '/', 'JM', 'K,', 'L.', ';/',
-      'MOM', 'COME', 'MORE', 'MUST',
-      'MAKE', 'TIME', 'ROOM', 'MILK',
-      'MOVE', 'SUMMER', 'AUTUMN', 'FAMILY'
-    ],
+    practicePatterns: ["M", ",", ".", "/", "JM", "K,", "L.", ";/", "MOM", "COME", "MORE", "MUST", "MILK", "MOON", "MAKE", "TIME", "ROOM", "SOME", "FROM", "NAME", "MOVE", "SUMMER", "AUTUMN", "FAMILY", "MOTHER", "MONKEY", "MONTH", "MOUTH", "MONEY", "MUSIC", "MOUNTAIN", "MORNING", "COM", "MUM", "MAD", "MUD", "MODE", "MILD"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -201,12 +161,7 @@ const CURRICULUM = [
     practiceKeys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';',
                    'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P',
                    'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/'],
-    practicePatterns: [
-      'B', 'N', 'FB', 'JN', 'VB', 'MN',
-      'BANANA', 'BROWN', 'NUMBER', 'BRAIN',
-      'BECAUSE', 'BETWEEN', 'NOTHING', 'ANYONE',
-      'BEAUTIFUL', 'MOUNTAIN', 'BALLOON', 'KINGDOM'
-    ],
+    practicePatterns: ["B", "N", "FB", "JN", "VB", "MN", "BN", "NB", "BAN", "BIN", "BUN", "BONE", "BAND", "BANK", "BANANA", "BROWN", "NUMBER", "BRAIN", "BECAUSE", "BETWEEN", "NOTHING", "ANYONE", "BEAUTIFUL", "MOUNTAIN", "BALLOON", "KINGDOM", "BIG", "BOY", "BUS", "BED", "BAD", "BUD", "BUNNY", "NOT", "NOW", "NEW", "OWN", "WIN", "SUN", "FUN", "RUN"],
     roundsRequired: 25,
     accuracyTarget: 85
   },
@@ -219,14 +174,7 @@ const CURRICULUM = [
     fingerZones: ['PL', 'RL', 'ML', 'IL', 'IR', 'MR', 'RR', 'PR'],
     icon: '👑',
     practiceKeys: LETTERS.slice(), // All letters
-    practicePatterns: [
-      'THE', 'QUICK', 'BROWN', 'FOX', 'JUMPS',
-      'OVER', 'THE', 'LAZY', 'DOG',
-      'BEAUTIFUL', 'MOUNTAIN', 'SUNSHINE', 'RAINBOW',
-      'COMPUTER', 'KEYBOARD', 'PRACTICE', 'TYPING',
-      'WONDERFUL', 'EXCITING', 'ADVENTURE', 'CHAMPION',
-      'MINECRAFT', 'DIAMOND', 'VILLAGE', 'CREEPER'
-    ],
+    practicePatterns: ["THE", "QUICK", "BROWN", "FOX", "JUMPS", "OVER", "THE", "LAZY", "DOG", "BEAUTIFUL", "MOUNTAIN", "SUNSHINE", "RAINBOW", "COMPUTER", "KEYBOARD", "PRACTICE", "TYPING", "WONDERFUL", "EXCITING", "ADVENTURE", "CHAMPION", "MINECRAFT", "DIAMOND", "VILLAGE", "CREEPER", "BECAUSE", "BETWEEN", "NOTHING", "ANYONE", "EVERYONE", "TOMORROW", "YESTERDAY", "TOGETHER", "REMEMBER", "IMAGINE", "PICTURE", "CREATURE", "FEATHER", "WEATHER", "WHISPER", "LIGHTNING", "THUNDER", "DRAGON", "CASTLE", "FOREST"],
     roundsRequired: 40,
     accuracyTarget: 90,
     unlocksBoss: 3

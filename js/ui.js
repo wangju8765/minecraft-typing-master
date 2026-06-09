@@ -94,7 +94,7 @@ function updateScore(score) {
 
 // Update inventory display
 function updateInventoryUI(state) {
-  const slots = document.querySelectorAll('#inventory .inv-slot');
+  const slots = document.querySelectorAll('#inventory .inv-slot, #inventoryWord .inv-slot');
   if (!slots.length) return;
 
   const sortedInv = getSortedInventory(state);
@@ -114,7 +114,7 @@ function updateInventoryUI(state) {
 // Update BGM icon across all screens
 function updateBGMIcons(playing) {
   const icon = playing ? '🔊' : '🔇';
-  ['bgmIcon', 'bgmIcon2', 'bgmIcon3'].forEach(id => {
+  ['bgmIcon', 'bgmIcon2', 'bgmIcon3', 'bgmIcon4', 'bgmIcon5'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = icon;
   });

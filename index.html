@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⛏️ Minecraft 键盘大师</title>
 
-<!-- Font: self-hosted fallback pattern -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+	<!-- Font: self-hosted Press Start 2P (OFL licensed) -->
 
 <!-- Stylesheets -->
 <link rel="stylesheet" href="css/main.css">
@@ -83,11 +80,27 @@
       <span class="btn-title">自由挖矿</span>
       <span class="btn-desc">无限制练习<br>刷经验挖矿</span>
     </div>
+    <div class="btn" id="btnDailyMenu2" onclick="startDailyPractice()">
+      <span class="btn-icon">📅</span>
+      <span class="btn-title">每日练习</span>
+      <span class="btn-desc">智能分析薄弱键位<br>针对性强化训练</span>
+    </div>
+    <div class="btn" id="btnWordSpelling" onclick="showWordDifficultySelect()">
+      <span class="btn-icon">📝</span>
+      <span class="btn-title">单词拼写</span>
+      <span class="btn-desc">分级英文单词<br>练习键位组合</span>
+    </div>
   </div>
+
+
+  <!-- Daily Challenges -->
+  <div id="dailyChallenges" style="margin-top:12px;width:100%;max-width:500px"></div>
+
 
   <!-- Quick stats -->
   <div class="stats" style="margin-top:15px">
-    <span class="stat"><span>💎</span> 等级: <span id="menuLevel">1</span></span>
+    <span class="stat"><span>💎</span> Lv.<span id="menuLevel">1</span></span>
+    <span class="stat" style="color:var(--gold)"><span id="menuRank">⛏️ 新手矿工</span></span>
     <span class="stat"><span>🏆</span> 成就: <span id="menuAchs">0</span></span>
     <span class="stat"><span>📅</span> 连续: <span id="menuStreak">0</span>天</span>
     <span class="stat bgm-btn" onclick="handleToggleBGM()"><span id="bgmIcon3">🔇</span></span>
@@ -100,6 +113,8 @@
 <div class="container hidden" id="lessonSelect">
   <div class="header">📚 课程选择</div>
   <p>循序渐进，从 Home Row 开始解锁整个键盘！</p>
+
+  <div id="progressDashboard"></div>
 
   <div class="section-title">📖 课程</div>
   <div class="lesson-grid" id="lessonGrid"></div>
@@ -125,6 +140,7 @@
     <span class="stat"><span>⚡</span> WPM: <span id="wpm">0</span></span>
     <span class="stat bgm-btn" onclick="handleToggleBGM()"><span id="bgmIcon">🔇</span></span>
     <span class="stat bgm-btn" onclick="handleToggleSFX()"><span id="sfxIcon">🔔</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleErrorBeep()" title="切换错误音效">🔊</span>
   </div>
 
   <!-- Lesson intro (new keys display) -->
@@ -159,6 +175,112 @@
     <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
     <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
     <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+  </div>
+</div>
+
+
+
+<!-- ===== WORD SPELLING ===== -->
+<div class="container hidden" id="word">
+  <div class="header">
+    <span id="wordTitle">📝 单词拼写</span> — <span id="wordSubtitle">初级</span>
+  </div>
+
+  <div class="stats">
+    <span class="stat"><span>📝</span> 进度: <span id="wordCount">0/20</span></span>
+    <span class="stat"><span>🔥</span> 连击: <span id="wordCombo">0</span></span>
+    <span class="stat"><span>🎯</span> 准确率: <span id="wordAccuracy">100%</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleBGM()"><span id="bgmIcon5">🔇</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleErrorBeep()" title="切换错误音效">🔊</span>
+  </div>
+
+  <!-- Word display -->
+  <div class="target" style="margin-top:15px">
+    <div class="target-label">输入下面的单词！</div>
+    <div class="target-word" id="wordTarget" style="font-size:28px;letter-spacing:3px">WORD</div>
+  </div>
+
+  <!-- Keyboard -->
+  <div class="keyboard-wrapper">
+    <div id="wordHandsDisplay"></div>
+    <div class="keyboard" id="wordKeyboard"></div>
+  </div>
+
+  <!-- Inventory -->
+  <div class="inventory" id="inventoryWord">
+    <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+    <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+    <div class="inv-slot"></div><div class="inv-slot"></div><div class="inv-slot"></div>
+  </div>
+</div>
+
+<!-- ===== WORD COMPLETE OVERLAY ===== -->
+<div class="lesson-complete hidden" id="wordComplete">
+  <h2 id="wcTitle">✅ 拼写完成！</h2>
+  <div class="stats-box">
+    <div><span class="stat-label">准确率</span><span class="stat-value" id="wcAccuracy">95%</span></div>
+    <div><span class="stat-label">最高连击</span><span class="stat-value" id="wcCombo">12</span></div>
+    <div style="color:var(--gold);font-size:var(--font-xs);text-align:center;margin-top:8px" id="wcWords"></div>
+    <div style="color:var(--text-muted);font-size:8px;text-align:center;margin-top:6px;border:none;padding:0">Enter 再来一组 · Esc 返回</div>
+  </div>
+  <div class="btns">
+    <button id="btnWordMenu" onclick="showMenu()">🏠 返回菜单</button>
+    <button class="primary" id="btnWordAgain">🔄 再来一组</button>
+  </div>
+</div>
+
+<!-- ===== DAILY PRACTICE ===== -->
+<div class="container hidden" id="daily">
+  <div class="header">
+    <span id="dailyTitle">📅 每日练习</span> — <span id="dailySubtitle">今日重点键位</span>
+  </div>
+
+  <!-- Streak + Stats -->
+  <div class="stats">
+    <span class="stat"><span>📅</span> 连续: <span id="dailyStreak">0</span>天</span>
+    <span class="stat"><span>🔥</span> 连击: <span id="dailyCombo">0</span></span>
+    <span class="stat"><span>🎯</span> 准确率: <span id="dailyAccuracy">100%</span></span>
+    <span class="stat"><span id="dailyPhase" style="color:var(--gold)">🔤 单键</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleBGM()"><span id="bgmIcon4">🔇</span></span>
+    <span class="stat bgm-btn" onclick="handleToggleErrorBeep()" title="切换错误音效">🔊</span>
+  </div>
+
+  <!-- Focus keys -->
+  <div class="new-keys-display" id="dailyFocusKeys"></div>
+
+  <!-- Progress -->
+  <div class="lesson-progress-bar">
+    <div class="lesson-progress-fill" id="dailyProgressBar" style="width:0%"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;width:100%;max-width:400px;font-size:9px;color:var(--text-muted)">
+    <span id="dailyProgressText">0/40</span>
+  </div>
+
+  <!-- Target -->
+  <div class="target" style="margin-top:10px">
+    <div class="target-label">输入下方字母！</div>
+    <div id="dailyTarget"><span class="target-letter">A</span></div>
+  </div>
+
+  <!-- Keyboard -->
+  <div class="keyboard-wrapper">
+    <div id="dailyHandsDisplay"></div>
+    <div class="keyboard" id="dailyKeyboard"></div>
+  </div>
+</div>
+
+<!-- ===== DAILY COMPLETE OVERLAY ===== -->
+<div class="lesson-complete hidden" id="dailyComplete">
+  <h2 id="dcTitle">✅ 练习完成！</h2>
+  <div class="stats-box">
+    <div><span class="stat-label">准确率</span><span class="stat-value" id="dcAccuracy">95%</span></div>
+    <div><span class="stat-label">连续打卡</span><span class="stat-value" id="dcStreak">3天</span></div>
+    <div style="color:var(--gold);font-size:var(--font-xs);text-align:center;margin-top:8px" id="dcKeys"></div>
+    <div style="color:var(--text-muted);font-size:8px;text-align:center;margin-top:6px;border:none;padding:0">Enter 再来一轮 · Esc 返回</div>
+  </div>
+  <div class="btns">
+    <button id="btnDailyMenu" onclick="showMenu()">🏠 返回菜单</button>
+    <button class="primary" id="btnDailyAgain">🔄 再来一轮</button>
   </div>
 </div>
 
@@ -256,6 +378,20 @@
   </div>
 </div>
 
+
+<!-- ===== WORD DIFFICULTY SELECTION ===== -->
+<div class="lesson-complete hidden" id="wordDiffSelect">
+  <h2>📝 选难度</h2>
+  <div class="btns" style="margin-top:15px;flex-direction:column;gap:10px">
+    <button class="primary" onclick="hideWordDifficultySelect();startWordSpelling('beginner',false)" style="background:linear-gradient(180deg,#6B9B37,#32CD32);border-color:#228B22">🌱 初级 — Home Row 单词 (3-4字母)</button>
+    <button class="primary" onclick="hideWordDifficultySelect();startWordSpelling('intermediate',false)" style="background:linear-gradient(180deg,#FFD700,#FFA000);border-color:#FF6F00;color:#1a1a1a">⭐ 中级 — 全键盘单词 (5-6字母)</button>
+    <button class="primary" onclick="hideWordDifficultySelect();startWordSpelling('advanced',false)" style="background:linear-gradient(180deg,#FF6B6B,#8B0000);border-color:#8B0000">💎 高级 — 长单词 (7+字母)</button>
+    <button onclick="hideWordDifficultySelect();startWordSpelling('beginner',true)" style="background:linear-gradient(180deg,#6078B8,#3A4A8B);border-color:#203060;color:white">🎯 薄弱键位模式</button>
+    <button onclick="hideWordDifficultySelect()" style="background:linear-gradient(180deg,#5D4037,#3E2723);border-color:#281915">返回</button>
+  </div>
+</div>
+
+
 <!-- ===== SCRIPTS (order matters!) ===== -->
 <script src="js/constants.js"></script>
 <script src="js/state.js"></script>
@@ -266,6 +402,9 @@
 <script src="js/curriculum.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/challenge.js"></script>
+<script src="js/challenges.js"></script>
+<script src="js/daily.js"></script>
+<script src="js/words.js"></script>
 <script src="js/app.js"></script>
 
 <script>
@@ -294,10 +433,8 @@ function startFreePlay() {
     accuracyTarget: 0
   };
 
-  // Start session
-  if (!App.state.sessionStartTime) {
-    startSession(App.state);
-  }
+  // Start session (reset per mode for accurate WPM)
+  startSession(App.state);
 
   App.mode = 'practice';
   App.paused = false;
@@ -310,6 +447,7 @@ function startFreePlay() {
     blockElements: [],
     roundHits: 0,
     roundMisses: 0,
+    startTime: Date.now(),
     lastKeyTime: Date.now(),
     completed: false
   };
@@ -361,10 +499,15 @@ showMenu = function() {
   }
   originalShowMenu();
 
-  // Update menu stats display
+  // Update menu stats display with mastery info
+  const rank = calcRank(App.state);
   document.getElementById('menuLevel').textContent = App.state.level;
+  document.getElementById('menuRank').textContent = rank.icon + ' ' + rank.title;
   document.getElementById('menuAchs').textContent = App.state.achievements.length;
   document.getElementById('menuStreak').textContent = App.state.streakDays;
+
+  // Render daily challenges
+  renderDailyChallenges();
 };
 </script>
 
