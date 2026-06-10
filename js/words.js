@@ -467,10 +467,11 @@ let wordState = {
 // Start word spelling mode
 function startWordSpelling(difficulty, focusedWeakKeys) {
   initAudio();
-  if (!isBGMPlaying()) playBGM();
 
   App.mode = 'word';
   App.paused = false;
+  updateBGMForScene();
+  if (!isBGMPlaying()) playBGM();
   if (typeof challengeTrackModeUsed === 'function') challengeTrackModeUsed('word');
 
   // Get word pool

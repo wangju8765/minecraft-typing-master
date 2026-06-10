@@ -116,6 +116,7 @@ function showMenu() {
   hideAllOverlays();
   showScreen('menu');
   createBgBlocks();
+  updateBGMForScene();
   updateBGMIcons(isBGMPlaying());
 }
 
@@ -126,6 +127,7 @@ function showLessonSelect() {
   hideAllOverlays();
   showScreen('lessonSelect');
   renderLessonSelect();
+  updateBGMForScene();
   updateBGMIcons(isBGMPlaying());
 }
 
@@ -300,17 +302,6 @@ function togglePause() {
   } else {
     overlay.classList.add('hidden');
     showMessage('▶️ 继续！', '#7CFC00');
-  }
-}
-
-// Toggle BGM
-function handleToggleBGM() {
-  const playing = toggleBGM();
-  updateBGMIcons(playing);
-  if (playing) {
-    showMessage('🔊 音乐开启', '#7CFC00');
-  } else {
-    showMessage('🔇 音乐关闭', '#888');
   }
 }
 

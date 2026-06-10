@@ -20,7 +20,6 @@ function startLesson(lessonId) {
   if (!lesson) return;
 
   initAudio();
-  if (!isBGMPlaying()) playBGM();
 
   App.mode = 'practice';
   App.paused = false;
@@ -39,6 +38,10 @@ function startLesson(lessonId) {
     lastKeyTime: Date.now(),
     completed: false
   };
+
+  // Scene-based BGM
+  updateBGMForScene();
+  if (!isBGMPlaying()) playBGM();
 
   // Start session tracking (reset per mode for accurate WPM)
   startSession(App.state);

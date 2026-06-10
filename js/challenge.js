@@ -31,6 +31,8 @@ function startBossTrial(bossId) {
 
   App.mode = 'bossBattle';
   App.paused = false;
+  updateBGMForScene();
+  if (!isBGMPlaying()) playBGM();
   if (typeof challengeTrackModeUsed === 'function') challengeTrackModeUsed('boss');
 
   bossState = {
@@ -303,6 +305,9 @@ function bossWordComplete() {
 function triggerPhaseTwo() {
   bossState.phase = 2;
   bossState.usedWords.clear(); // Fresh word pool for phase 2
+
+  // Transition BGM to rage mode
+  transitionBossToRage();
 
   // Update phase indicator
   const phaseEl = document.getElementById('bossPhase');

@@ -418,7 +418,6 @@ let freePlayActive = false;
 
 function startFreePlay() {
   initAudio();
-  if (!isBGMPlaying()) playBGM();
 
   // Create a synthetic "all keys" lesson
   const freePlayLesson = {
@@ -452,6 +451,9 @@ function startFreePlay() {
     lastKeyTime: Date.now(),
     completed: false
   };
+
+  updateBGMForScene();
+  if (!isBGMPlaying()) playBGM();
 
   hideAllOverlays();
   showScreen('practice');

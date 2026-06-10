@@ -139,10 +139,11 @@ function shuffleArray(arr) {
 // Start daily practice
 function startDailyPractice() {
   initAudio();
-  if (!isBGMPlaying()) playBGM();
 
   App.mode = 'daily';
   App.paused = false;
+  updateBGMForScene();
+  if (!isBGMPlaying()) playBGM();
   if (typeof challengeTrackModeUsed === 'function') challengeTrackModeUsed('daily');
 
   // Check if already completed today
