@@ -3,6 +3,15 @@
 // All letters used in typing
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
+// Digits and symbols that appear in curriculum lessons
+const DIGITS = '0123456789'.split('');
+// Shift-modified symbols (handled via e.key which correctly reports the produced character).
+// Note: '-' and '=' are NOT in this list — they have dedicated e.code-fallback handlers in app.js.
+const SYMBOLS = '!@#$%^&*()'.split('');
+
+// All typeable characters across the full curriculum
+const ALL_TYPEABLE = [...LETTERS, ...DIGITS, ...SYMBOLS, ';', ',', '.', '/', '-', '='];
+
 // Keyboard layout (standard US QWERTY + number row)
 const KEYBOARD_ROWS = [
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='],

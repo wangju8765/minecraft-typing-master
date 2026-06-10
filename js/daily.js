@@ -101,14 +101,24 @@ function getDailyWordPool(targetKeys) {
   const targetSet = new Set(targetKeys.map(k => k.toUpperCase()));
   const words = [];
 
-  // Collect multi-letter patterns from all lessons up to what the user has unlocked
+  // Determine which non-letter characters the user has seen based on completed lessons
+  const knownChars = new Set(LETTERS);
+  for (const lesson of CURRICULUM) {
+    if (App.state.completedLessons.includes(lesson.id)) {
+      (lesson.practiceKeys || []).forEach(k => knownChars.add(k));
+    }
+  }
+
+  // Collect multi-letter patterns from all lessons up to the user's progress
   for (const lesson of CURRICULUM) {
     const patterns = lesson.practicePatterns || [];
     for (const p of patterns) {
       if (p.length >= 3 && p.length <= 6) {
-        // Check if this word contains any target key
-        const hasTarget = [...p.toUpperCase()].some(ch => targetSet.has(ch));
-        if (hasTarget) words.push(p.toUpperCase());
+        const chars = [...p.toUpperCase()];
+        // Include only if: contains a target key AND all characters are known
+        const hasTarget = chars.some(ch => targetSet.has(ch));
+        const allKnown = chars.every(ch => knownChars.has(ch));
+        if (hasTarget && allKnown) words.push(p.toUpperCase());
       }
     }
   }
@@ -170,8 +180,13 @@ function startDailyPractice() {
   // Show today's focus keys
   renderDailyFocusKeys(targetKeys);
 
-  // Render keyboard (daily practice uses letters only, no number row needed)
-  renderKeyboard('dailyKeyboard', false);
+  // Determine if we need the number row (non-letter chars in any sequence item)
+  const needsNumber = sequence.some(item => {
+    return [...item.key.toUpperCase()].some(ch => !LETTERS.includes(ch));
+  });
+
+  // Render keyboard (show number row only if sequences contain digits/symbols)
+  renderKeyboard('dailyKeyboard', needsNumber);
   renderHands('dailyHandsDisplay', null);
 
   // Update streak

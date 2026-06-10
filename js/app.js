@@ -72,76 +72,41 @@ function handleGlobalKeydown(e) {
     return;
   }
 
-  // Only handle single letter keys for typing
-  if (key.length === 1 && LETTERS.includes(key)) {
-    initAudio();
-
-    if (App.mode === 'practice' && !App.paused) {
-      processKeystroke(key);
-    } else if (App.mode === 'bossBattle' && !App.paused) {
-      processBossKeystroke(key);
-    } else if (App.mode === 'daily' && !App.paused) {
-      processDailyKeystroke(key);
-    } else if (App.mode === 'word' && !App.paused) {
-      processWordKeystroke(key);
-    }
-  }
-
-  // Semicolon handling (keyboard reports ';' differently)
-  if (e.key === ';' || e.code === 'Semicolon') {
+  // Handle all typeable keys (letters, digits, symbols) for typing
+  // e.key returns the actual character (e.g. '@' for Shift+2, '1' for digit row)
+  // We use e.key for symbols/numbers and fall back to e.code for punctuation keys
+  // that behave differently across keyboard layouts.
+  const routingFn = function(char) {
     initAudio();
     if (App.mode === 'practice' && !App.paused) {
-      processKeystroke(';');
+      processKeystroke(char);
     } else if (App.mode === 'bossBattle' && !App.paused) {
-      processBossKeystroke(';');
+      processBossKeystroke(char);
     } else if (App.mode === 'daily' && !App.paused) {
-      processDailyKeystroke(';');
+      processDailyKeystroke(char);
     } else if (App.mode === 'word' && !App.paused) {
-      processWordKeystroke(';');
+      processWordKeystroke(char);
     }
+  };
+
+  // Letters, digits, and shift-symbols: handle via e.key directly
+  if (key.length === 1 && (LETTERS.includes(key) || DIGITS.includes(key) || SYMBOLS.includes(key))) {
+    routingFn(key);
   }
 
+  // Punctuation keys that may report different e.key across layouts — use e.code fallback
+  // Semicolon
+  if (e.key === ';' || e.code === 'Semicolon') { routingFn(';'); }
   // Comma
-  if (e.key === ',' || e.code === 'Comma') {
-    initAudio();
-    if (App.mode === 'practice' && !App.paused) {
-      processKeystroke(',');
-    } else if (App.mode === 'bossBattle' && !App.paused) {
-      processBossKeystroke(',');
-    } else if (App.mode === 'daily' && !App.paused) {
-      processDailyKeystroke(',');
-    } else if (App.mode === 'word' && !App.paused) {
-      processWordKeystroke(',');
-    }
-  }
-
+  if (e.key === ',' || e.code === 'Comma') { routingFn(','); }
   // Period
-  if (e.key === '.' || e.code === 'Period') {
-    initAudio();
-    if (App.mode === 'practice' && !App.paused) {
-      processKeystroke('.');
-    } else if (App.mode === 'bossBattle' && !App.paused) {
-      processBossKeystroke('.');
-    } else if (App.mode === 'daily' && !App.paused) {
-      processDailyKeystroke('.');
-    } else if (App.mode === 'word' && !App.paused) {
-      processWordKeystroke('.');
-    }
-  }
-
+  if (e.key === '.' || e.code === 'Period') { routingFn('.'); }
   // Slash
-  if (e.key === '/' || e.code === 'Slash') {
-    initAudio();
-    if (App.mode === 'practice' && !App.paused) {
-      processKeystroke('/');
-    } else if (App.mode === 'bossBattle' && !App.paused) {
-      processBossKeystroke('/');
-    } else if (App.mode === 'daily' && !App.paused) {
-      processDailyKeystroke('/');
-    } else if (App.mode === 'word' && !App.paused) {
-      processWordKeystroke('/');
-    }
-  }
+  if (e.key === '/' || e.code === 'Slash') { routingFn('/'); }
+  // Minus / Dash
+  if (e.key === '-' || e.code === 'Minus') { routingFn('-'); }
+  // Equals
+  if (e.key === '=' || e.code === 'Equal') { routingFn('='); }
 }
 
 // Show main menu
